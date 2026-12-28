@@ -14,12 +14,28 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;bo
 .status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:#6ec58a;box-shadow:0 0 10px #6ec58a}
 .hero{padding:clamp(35px,7vw,78px) 0 36px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.28em;font-weight:bold}.hero h1{font-size:clamp(38px,7vw,76px);line-height:.98;margin:15px 0 18px;letter-spacing:-.045em}.hero h1 em{font-style:normal;color:var(--gold)}.hero p{color:#b9b5ac;max-width:600px;line-height:1.65;font-size:15px}.hero-art{min-height:220px;border:1px solid #4b3b1f;border-radius:22px;background:linear-gradient(135deg,#211b10,#101010 65%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #d7ad5540;border-radius:50%;width:260px;height:260px}.hero-art:after{width:190px;height:190px}.console-symbol{z-index:1;font-size:82px;color:var(--gold);text-shadow:0 0 35px #d7ad5555}.art-caption{position:absolute;bottom:18px;letter-spacing:.28em;font-size:10px;color:#bba879}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:28px 0 18px}.section-head h2{margin:0;font-size:22px;letter-spacing:.02em}.section-head p{margin:7px 0 0;color:var(--muted);font-size:12px}.search{background:#111;border:1px solid var(--line);border-radius:10px;color:white;padding:12px 14px;width:min(280px,45vw);outline:none}.search:focus{border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.console{background:linear-gradient(145deg,#1c1c1c,#111);border:1px solid #34312b;border-radius:15px;padding:18px 16px;min-height:154px;text-align:left;color:white;cursor:pointer;transition:.18s;position:relative;overflow:hidden}.console:hover,.console:focus-visible,.console.active{border-color:var(--gold);transform:translateY(-3px);outline:none;box-shadow:0 10px 28px #0008,0 0 0 1px #d7ad5520}.console .glyph{font-size:29px;color:var(--gold);margin-bottom:17px}.console strong{display:block;font-size:14px;letter-spacing:.08em}.console small{display:block;color:var(--muted);margin-top:7px;font-size:11px}.console:after{content:"";position:absolute;width:70px;height:70px;border:1px solid #d7ad5518;border-radius:50%;right:-25px;top:-25px}
+.grid{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding:8px 4px 20px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#80652f #171717;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.grid::-webkit-scrollbar{height:9px}.grid::-webkit-scrollbar-track{background:#171717;border-radius:20px}.grid::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#80652f,#d7ad55);border-radius:20px}
+.console{flex:0 0 226px;min-height:220px;padding:12px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(160deg,#201b12,#101010 70%);border-color:#403522}
+.console .console-cover{height:116px;position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:42px;font-weight:900;letter-spacing:-.08em;color:#f5d994;text-shadow:0 3px 18px #000;isolation:isolate}
+.console .console-cover:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--cover-bg,linear-gradient(135deg,#51401f,#171717))}
+.console .console-cover:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.28;background-image:linear-gradient(90deg,transparent 48%,#fff 49%,transparent 51%),linear-gradient(0deg,transparent 48%,#fff 49%,transparent 51%);background-size:18px 18px;mask-image:linear-gradient(135deg,#000,transparent 85%)}
+.console .glyph{font-size:22px;margin:0 0 8px;color:var(--gold2)}
+.console strong{font-size:13px}.console small{font-size:10px}
+.console:after{width:100px;height:100px;right:-35px;top:68px;border-color:#d7ad5530}
+.console:nth-child(6n+1){--cover-bg:linear-gradient(135deg,#64502a,#20170c 70%,#090909)}
+.console:nth-child(6n+2){--cover-bg:linear-gradient(135deg,#123f58,#10121d 70%,#090909)}
+.console:nth-child(6n+3){--cover-bg:linear-gradient(135deg,#7b3025,#211010 70%,#090909)}
+.console:nth-child(6n+4){--cover-bg:linear-gradient(135deg,#31543a,#101b13 70%,#090909)}
+.console:nth-child(6n+5){--cover-bg:linear-gradient(135deg,#553b71,#17101f 70%,#090909)}
+.console:nth-child(6n){--cover-bg:linear-gradient(135deg,#4b4b4b,#171717 70%,#090909)}
+.console:focus-visible{outline:3px solid #f1d18a;outline-offset:3px}
+.console[hidden]{display:none!important}.console{background:linear-gradient(145deg,#1c1c1c,#111);border:1px solid #34312b;border-radius:15px;padding:18px 16px;min-height:154px;text-align:left;color:white;cursor:pointer;transition:.18s;position:relative;overflow:hidden}.console:hover,.console:focus-visible,.console.active{border-color:var(--gold);transform:translateY(-3px);outline:none;box-shadow:0 10px 28px #0008,0 0 0 1px #d7ad5520}.console .glyph{font-size:29px;color:var(--gold);margin-bottom:17px}.console strong{display:block;font-size:14px;letter-spacing:.08em}.console small{display:block;color:var(--muted);margin-top:7px;font-size:11px}.console:after{content:"";position:absolute;width:70px;height:70px;border:1px solid #d7ad5518;border-radius:50%;right:-25px;top:-25px}
 .library{margin-top:44px;background:#111;border:1px solid var(--line);border-radius:18px;padding:22px}.library-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.library h2{font-size:20px;margin:0}.tag{font-size:10px;color:var(--gold);border:1px solid #6a542b;border-radius:30px;padding:6px 10px;letter-spacing:.12em}.empty{padding:35px 12px;text-align:center;color:var(--muted)}.empty .disc{font-size:34px;color:#806632;margin-bottom:10px}.empty strong{display:block;color:#e8dfcc;margin-bottom:8px}.empty p{font-size:12px;line-height:1.6;margin:0 auto;max-width:470px}
 .notice{margin-top:18px;padding:14px 16px;border-left:2px solid var(--gold);background:#1a1711;color:#bdb5a4;font-size:12px;line-height:1.6}.notice b{color:var(--gold2)}
 footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#777;font-size:10px;letter-spacing:.12em}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{grid-template-columns:1fr .7fr}}
-@media(max-width:620px){.shell{padding:18px 15px 30px}.status{display:none}.hero{grid-template-columns:1fr;padding-top:38px}.hero-art{min-height:150px}.console-symbol{font-size:60px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head{align-items:start;flex-direction:column}.search{width:100%}.library{padding:17px}}
+@media(max-width:900px){.hero{grid-template-columns:1fr .7fr}}
+@media(max-width:620px){.shell{padding:18px 15px 30px}.status{display:none}.hero{grid-template-columns:1fr;padding-top:38px}.hero-art{min-height:150px}.console-symbol{font-size:60px}.console{flex-basis:196px;min-height:205px}.console .console-cover{height:104px}.section-head{align-items:start;flex-direction:column}.search{width:100%}.library{padding:17px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 
 /* Papel de parede retrô animado: arte original em pixel art, atrás da interface */
@@ -129,14 +145,6 @@ body{isolation:isolate;background:#08090d}
  <div class="notice"><b>Como jogar:</b> os jogos não serão abertos em outro site. Selecione uma ROM autorizada e o NEXUS executará o jogo neste mesmo endereço, mantendo a ponte do controle ativa.</div>
 </section>
 
-<section class="library" id="nexusTestGame">
- <div class="library-top"><h2>NEXUS MINI ARCADE</h2><span class="tag">JOGO DE TESTE</span></div>
- <div style="padding:16px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
-  <p>Jogo original de teste, sem precisar escolher arquivo. Use as setas para mover e Enter para iniciar.</p>
-  <canvas id="nexusCanvas" width="640" height="360" style="display:block;width:100%;max-width:640px;height:auto;aspect-ratio:16/9;background:#080b12;border:1px solid #6a542b;border-radius:12px;touch-action:none"></canvas>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center"><button id="nexusStart" class="player-btn">INICIAR JOGO</button><strong id="nexusScore" style="color:#f1d18a">PONTOS: 0</strong><span id="nexusGameStatus" style="color:#aaa">Pronto para testar.</span></div>
- </div>
-</section>
 <section class="library" id="controllerTest">
  <div class="library-top"><h2>Teste do controle</h2><span class="tag" id="padStatus">AGUARDANDO</span></div>
  <div style="padding:18px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
@@ -232,6 +240,11 @@ body{isolation:isolate;background:#08090d}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw(0);else requestAnimationFrame(frame);
 })();
 const cards=[...document.querySelectorAll('.console')];
+// Capas gráficas originais para cada console.
+cards.forEach((card,i)=>{
+ const labels=['16','MD','8','GB','GBA','64','SMS','GG','2600','7800','PCE','DS','PS','PSP','CD','32X','SAT','VB','5200','LYNX','JAG','ARCADE','MAME','COLECO','PCFX','NGP','WS','C64','AMIGA','DOS','3DS'];
+ const cover=document.createElement('div');cover.className='console-cover';cover.setAttribute('aria-hidden','true');cover.textContent=labels[i]||'RETRO';card.insertBefore(cover,card.firstChild);
+});
 const homebrewLibrary=document.getElementById('homebrewLibrary');
 const homebrewCards=[...homebrewLibrary.querySelectorAll('.homebrew-card')];
 const noCategoryGames=document.createElement('p');
@@ -251,6 +264,37 @@ search.addEventListener('input',()=>{const q=search.value.toLocaleLowerCase('pt-
 let selectedCore=null;
 const coreMap={'SUPER NINTENDO':{core:'snes',label:'SNES',ext:'.smc, .sfc, .fig, .zip'},'MEGA DRIVE':{core:'segaMD',label:'Mega Drive',ext:'.md, .gen, .bin, .smd, .zip'},'NINTENDO':{core:'nes',label:'NES',ext:'.nes, .unf, .unif, .zip'},'GAME BOY':{core:'gb',label:'Game Boy / Color',ext:'.gb, .gbc, .zip'},'GAME BOY ADVANCE':{core:'gba',label:'Game Boy Advance',ext:'.gba, .zip'},'NINTENDO 64':{core:'n64',label:'Nintendo 64',ext:'.z64, .n64, .v64, .zip'},'MASTER SYSTEM':{core:'segaMS',label:'Master System',ext:'.sms, .zip'},'GAME GEAR':{core:'segaGG',label:'Game Gear',ext:'.gg, .zip'},'ATARI 2600':{core:'atari2600',label:'Atari 2600',ext:'.a26, .bin, .zip'},'ATARI 7800':{core:'atari7800',label:'Atari 7800',ext:'.a78, .zip'},'PC ENGINE':{core:'pce',label:'PC Engine',ext:'.pce, .zip'},'NINTENDO DS':{core:'nds',label:'Nintendo DS',ext:'.nds, .zip'},'PLAYSTATION':{core:'psx',label:'PlayStation',ext:'.cue, .bin, .iso, .pbp, .chd, .zip'},'PSP':{core:'psp',label:'PSP',ext:'.iso, .cso, .pbp, .zip'},'SEGA CD':{core:'segaCD',label:'Sega CD',ext:'.cue, .bin, .iso, .chd, .zip'},'SEGA 32X':{core:'sega32x',label:'Sega 32X',ext:'.32x, .bin, .zip'},'SEGA SATURN':{core:'segaSaturn',label:'Sega Saturn',ext:'.cue, .bin, .iso, .chd, .zip'},'VIRTUAL BOY':{core:'vb',label:'Virtual Boy',ext:'.vb, .zip'},'ATARI 5200':{core:'a5200',label:'Atari 5200',ext:'.a52, .bin, .zip'},'ATARI LYNX':{core:'lynx',label:'Atari Lynx',ext:'.lnx, .zip'},'ATARI JAGUAR':{core:'jaguar',label:'Atari Jaguar',ext:'.j64, .jag, .zip'},'ARCADE':{core:'arcade',label:'Arcade / FBNeo',ext:'.zip'},'MAME 2003':{core:'mame2003',label:'MAME 2003',ext:'.zip'},'COLECOVISION':{core:'coleco',label:'ColecoVision',ext:'.col, .rom, .zip'},'PC-FX':{core:'pcfx',label:'PC-FX',ext:'.cue, .bin, .iso, .zip'},'NEO GEO POCKET':{core:'ngp',label:'Neo Geo Pocket',ext:'.ngp, .ngc, .zip'},'WONDERSWAN':{core:'ws',label:'WonderSwan',ext:'.ws, .wsc, .zip'},'COMMODORE 64':{core:'c64',label:'Commodore 64',ext:'.d64, .t64, .prg, .zip'},'COMMODORE AMIGA':{core:'amiga',label:'Amiga',ext:'.adf, .adz, .uae, .zip'},'DOS':{core:'dos',label:'MS-DOS',ext:'.zip'},'NINTENDO 3DS':{core:'3ds',label:'Nintendo 3DS',ext:'.3ds, .cia, .3dsx, .zip'}};
 const romInput=document.getElementById('romFile'),launchButton=document.getElementById('launchGame'),playerStatus=document.getElementById('playerStatus');
+// Controle geral da interface: analógico/direcional navega, A confirma e B retorna.
+let uiFocusedIndex=0,uiPadAxisAt=0,uiPadButtonAt=0,uiPadPrevious=new Set();
+function focusConsole(index,scroll=true){
+ const visible=cards.filter(c=>!c.hidden);if(!visible.length)return;
+ uiFocusedIndex=(index+visible.length)%visible.length;
+ const card=visible[uiFocusedIndex];card.focus({preventScroll:true});
+ if(scroll)card.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+function uiPadLoop(){
+ const game=document.getElementById('game');
+ if(game&&game.style.display!=='none'){requestAnimationFrame(uiPadLoop);return;}
+ let pad=null;try{pad=Array.from(navigator.getGamepads?navigator.getGamepads():[]).find(p=>p&&p.connected)||null;}catch(e){}
+ if(pad){
+  const pressed=i=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||Number(pad.buttons[i].value)>.6));
+  const x=Number(pad.axes[1]||0),y=Number(pad.axes[2]||0),now=performance.now();
+  const left=pressed(14)||x<-.55,right=pressed(15)||x>.55,up=pressed(12)||y<-.65,down=pressed(13)||y>.65;
+  const direction=left?'left':right?'right':up?'up':down?'down':null;
+  if(direction&&now-uiPadAxisAt>220){uiPadAxisAt=now;
+   if(direction==='left')focusConsole(uiFocusedIndex-1);
+   else if(direction==='right')focusConsole(uiFocusedIndex+1);
+   else window.scrollBy({top:direction==='up'?-Math.max(300,innerHeight*.65):Math.max(300,innerHeight*.65),behavior:'smooth'});
+  }
+  if(pressed(1)&&!uiPadPrevious.has(1)&&now-uiPadButtonAt>180){uiPadButtonAt=now;const active=document.activeElement;if(active&&active.classList.contains('console'))active.click();else focusConsole(uiFocusedIndex);}
+  if(pressed(2)&&!uiPadPrevious.has(2)&&now-uiPadButtonAt>180){uiPadButtonAt=now;document.getElementById('consoles').scrollIntoView({behavior:'smooth',block:'center'});focusConsole(uiFocusedIndex,false);}
+  const next=new Set();[1,2].forEach(i=>{if(pressed(i))next.add(i)});uiPadPrevious=next;
+ }
+ requestAnimationFrame(uiPadLoop);
+}
+requestAnimationFrame(uiPadLoop);
+document.addEventListener('keydown',e=>{if(document.activeElement?.classList.contains('console')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();focusConsole(uiFocusedIndex+(e.key==='ArrowRight'?1:-1));}});
+
 cards.forEach(card=>card.addEventListener('click',()=>{
  cards.forEach(c=>c.classList.remove('active'));card.classList.add('active');
  const title=card.querySelector('strong').textContent;selectedCore=coreMap[title];
@@ -443,52 +487,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
 })();
 
 
-/* NEXUS Mini Arcade: jogo original para testar renderização e comandos da ponte */
-(()=>{
- const canvas=document.getElementById('nexusCanvas');if(!canvas)return;
- const ctx=canvas.getContext('2d'),start=document.getElementById('nexusStart'),scoreEl=document.getElementById('nexusScore'),status=document.getElementById('nexusGameStatus');
- const W=canvas.width,H=canvas.height,keys=new Set();let running=false,score=0,player={x:70,y:180,r:13},stars=[],last=0,raf=0;
- function reset(){score=0;player={x:70,y:180,r:13};stars=[];for(let i=0;i<7;i++)stars.push({x:190+i*62,y:55+((i*71)%245),r:8,taken:false});scoreEl.textContent='PONTOS: 0';}
- function draw(){ctx.fillStyle='#080b12';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#1b2636';ctx.lineWidth=1;for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
- ctx.fillStyle='#d7ad55';ctx.font='bold 16px Arial';ctx.fillText('NEXUS RETRO · COLETE AS ESTRELAS',18,27);
- stars.forEach(s=>{if(s.taken)return;ctx.save();ctx.translate(s.x,s.y);ctx.fillStyle='#f1d18a';ctx.shadowColor='#d7ad55';ctx.shadowBlur=16;ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?4:s.r;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore()});
- ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#d7ad55';ctx.shadowColor='#f1d18a';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-12,-11);ctx.lineTo(-7,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();ctx.restore();
- if(!running){ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText(score?'MUITO BEM!':'PRESSIONE INICIAR',W/2,H/2+65);ctx.textAlign='left'} }
- function readGamepad(){
-  let pads=[];
-  try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected);}catch(e){}
-  if(!pads.length)return {x:0,y:0,confirm:false};
-  // Usa o controle que recebeu o último comando; caso contrário, o primeiro conectado.
-  const isActive=g=>(g.buttons||[]).some(b=>b&&(b.pressed||Number(b.value)>0.5))||(g.axes||[]).some(v=>Math.abs(Number(v)||0)>0.35);
-  const p=pads.find(isActive)||pads[0];
-  if(!p)return {x:0,y:0,confirm:false};
-  // Mapeamento confirmado no testador deste controle 2.4G:
-  // analógico esquerdo: eixo 1 (horizontal) e eixo 2 (vertical).
-  // Eixos 6 e 3 pertencem ao analógico direito e NÃO devem mover o personagem.
-  const readStick=i=>{
-   const raw=Number(p.axes&&p.axes[i]!==undefined?p.axes[i]:0)||0;
-   const dead=0.28; // elimina ruído/deriva que fazia o personagem subir sozinho
-   if(Math.abs(raw)<=dead)return 0;
-   return Math.sign(raw)*Math.min(1,(Math.abs(raw)-dead)/(1-dead));
-  };
-  let x=readStick(1),y=readStick(2);
-  const button=i=>{const b=p.buttons&&p.buttons[i];return !!(b&&(b.pressed||Number(b.value)>0.5));};
-  // Botões identificados no testador: A=1, B=2, X=5, Y=4.
-  const confirm=button(1)||button(2)||button(4)||button(5);
-  return {x,y,confirm};
- }
- function tick(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;const pad=readGamepad();const speed=3.6*dt;
- const rawPads=(()=>{try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected)}catch(e){return []}})();
- if(rawPads.length){const gp=rawPads[0];const ax=Array.from(gp.axes||[]).map((v,i)=>'A'+i+':'+Number(v).toFixed(2)).join(' ');const bt=Array.from(gp.buttons||[]).map((b,i)=>b.pressed?'B'+i:'').filter(Boolean).join(' ');status.textContent='CONTROLE '+gp.id+' | '+(ax||'sem eixos')+' | '+(bt||'sem botão')+' | movimento: '+pad.x.toFixed(1)+','+pad.y.toFixed(1);}else{status.textContent='Nenhum controle visível para o mini game. Clique em INICIAR e pressione um botão do controle.';}
- if(keys.has('ArrowUp')||keys.has('w'))player.y-=speed;if(keys.has('ArrowDown')||keys.has('s'))player.y+=speed;if(keys.has('ArrowLeft')||keys.has('a'))player.x-=speed;if(keys.has('ArrowRight')||keys.has('d'))player.x+=speed;
- if(pad.y<-.18)player.y-=speed*Math.min(1,Math.abs(pad.y));if(pad.y>.18)player.y+=speed*Math.min(1,Math.abs(pad.y));if(pad.x<-.18)player.x-=speed*Math.min(1,Math.abs(pad.x));if(pad.x>.18)player.x+=speed*Math.min(1,Math.abs(pad.x));
- player.x=Math.max(18,Math.min(W-18,player.x));player.y=Math.max(42,Math.min(H-18,player.y));stars.forEach(s=>{if(!s.taken&&Math.hypot(player.x-s.x,player.y-s.y)<22){s.taken=true;score++;scoreEl.textContent='PONTOS: '+score}});if(score===stars.length){running=false;status.textContent='Todas as estrelas coletadas!';start.textContent='JOGAR NOVAMENTE';draw();return}draw();raf=requestAnimationFrame(tick)}
- function begin(){cancelAnimationFrame(raf);reset();running=true;status.textContent='Use o analógico esquerdo ou as setas do controle para mover. Também aceita eixos alternativos.';start.textContent='REINICIAR';last=performance.now();draw();raf=requestAnimationFrame(tick)}
- window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key)){keys.add(e.key);e.preventDefault()} });window.addEventListener('keyup',e=>keys.delete(e.key));start.addEventListener('click',begin);
- // toque no canvas permite teste mesmo sem controle
- let touch=null;canvas.addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!touch||!running)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;player.x+=dx*W/canvas.clientWidth;player.y+=dy*H/canvas.clientHeight;touch={x:e.clientX,y:e.clientY}});canvas.addEventListener('pointerup',()=>touch=null);
- reset();draw();
-})();
+
 </script>
 </body>
 </html>
