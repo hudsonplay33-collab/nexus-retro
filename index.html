@@ -136,9 +136,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
     if(conn&&conn.open)conn.close();
     conn=c;
     conn.on('open',()=>{status.textContent='CELULAR CONECTADO';help.textContent='Conexão estabelecida. Pressione os botões do controle.';});
+    let receivedCount=0;
     conn.on('data',data=>{
+     receivedCount++;
      if(data&&data.test){status.textContent='TESTE RECEBIDO DA TV';help.textContent='A TV recebeu o teste manual enviado pelo celular.';conn.send({ack:true});return;}
-     if(!data||!Array.isArray(data.keys))return;
+     if(!data||!Array.isArray(data.keys)){status.textContent='DADO RECEBIDO ('+receivedCount+')';help.textContent='A conexão está enviando dados, mas o formato do comando não foi reconhecido.';return;}
+     status.textContent='COMANDOS RECEBIDOS: '+receivedCount;
+     help.textContent='Último pacote recebido da conexão do celular.';
      const next=new Set(data.keys);
      down.forEach(k=>{if(!next.has(k))keyEvent(k,'keyup');});
      next.forEach(k=>{if(!down.has(k))keyEvent(k,'keydown');});
