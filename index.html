@@ -75,6 +75,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 </main>
 <footer><span>NEXUS RETRO</span><span>FEITO PARA A TELA GRANDE · 2026</span></footer>
 </div>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 const cards=[...document.querySelectorAll('.console')];
 const search=document.getElementById('search');
@@ -108,7 +109,8 @@ function checkPads(){
 window.addEventListener('gamepadconnected',checkPads);
 window.addEventListener('gamepaddisconnected',checkPads);
 setInterval(checkPads,250);
-\ndocument.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
 
 /* Ponte de controle: recebe teclas do celular por WebRTC via PeerJS */
 (function(){
@@ -143,6 +145,5 @@ setInterval(checkPads,250);
 })();
 
 </script>
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 </body>
 </html>
