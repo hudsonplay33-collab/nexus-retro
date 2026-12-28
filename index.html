@@ -30,7 +30,7 @@ body{isolation:isolate;background:#08090d}
 .player-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.player-btn{background:#d7ad55;color:#111;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}.player-btn:disabled{opacity:.45}.player-select{background:#171717;color:#f6f2e9;border:1px solid #6a542b;border-radius:9px;padding:11px;max-width:100%}#game{width:100%;height:min(68vh,620px);min-height:300px;background:#000;border-radius:12px;overflow:hidden}#game canvas{max-width:100%;max-height:100%}.player-status{color:#f1d18a;font-size:12px;margin-top:12px;line-height:1.5}
 
 .homebrew-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
-.homebrew-card{display:grid;grid-template-columns:42% 1fr;min-height:190px;background:linear-gradient(145deg,#1d1b17,#101010);border:1px solid #393126;border-radius:14px;overflow:hidden}
+.homebrew-card[hidden]{display:none!important}\n.homebrew-card{display:grid;grid-template-columns:42% 1fr;min-height:190px;background:linear-gradient(145deg,#1d1b17,#101010);border:1px solid #393126;border-radius:14px;overflow:hidden}
 .homebrew-card img{width:100%;height:100%;min-height:190px;object-fit:cover;background:#17130d}
 .homebrew-info{padding:16px;display:flex;flex-direction:column;align-items:flex-start}
 .homebrew-console{font-size:9px;letter-spacing:.16em;color:#d7ad55}
@@ -83,11 +83,11 @@ body{isolation:isolate;background:#08090d}
 </section>
 
 
-<section class="library" id="homebrewLibrary">
+<section class="library" id="homebrewLibrary" hidden>
  <div class="library-top"><h2>Biblioteca SNES</h2><span class="tag">HOME BREW · GRATUITOS</span></div>
  <p style="color:#aaa;font-size:12px;line-height:1.6;margin:10px 0 18px">Jogos independentes feitos para Super Nintendo. As capas levam às páginas oficiais dos criadores, onde você pode jogar ou baixar as ROMs gratuitas.</p>
  <div class="homebrew-grid">
-  <article class="homebrew-card">
+  <article class="homebrew-card" data-category="SUPER NINTENDO">
    <img src="https://img.itch.zone/aW1hZ2UvNjE3MDM4LzMyOTQxMzkuanBn/original/eFFnuy.jpg" alt="Keeping SNES Alive - imagem oficial do jogo" loading="lazy">
    <div class="homebrew-info"><span class="homebrew-console">SUPER NINTENDO</span><h3>KEEPING SNES ALIVE!</h3><p>Um jogo de habilidade em que você precisa manter os consoles em funcionamento. Tem versão jogável no navegador.</p><a class="player-btn homebrew-link" href="https://drludos.itch.io/keeping-snes-alive" target="_blank" rel="noopener">JOGAR / ROM</a></div>
   </article>
@@ -98,9 +98,9 @@ body{isolation:isolate;background:#08090d}
  </div>
 
  <div class="homebrew-grid" style="margin-top:18px">
-  <article class="homebrew-card"><div class="homebrew-info"><span class="homebrew-console">NES · GRATUITO</span><h3>BÖBL</h3><p>Plataforma e exploração com física. ROM disponibilizada pelo próprio estúdio.</p><a class="homebrew-link" href="https://morphcatgames.itch.io/bobl" target="_blank" rel="noopener">BAIXAR COM O CRIADOR ↗</a><button class="player-btn homebrew-link" type="button" data-load-console="NINTENDO">CARREGAR NO NEXUS</button></div></article>
-  <article class="homebrew-card"><div class="homebrew-info"><span class="homebrew-console">GAME BOY / COLOR · GRATUITO</span><h3>TOBU TOBU GIRL DELUXE</h3><p>Arcade de plataforma para Game Boy e Game Boy Color. Código aberto e ROM gratuita.</p><a class="homebrew-link" href="https://tangramgames.itch.io/tobu-tobu-girl-deluxe" target="_blank" rel="noopener">BAIXAR COM O CRIADOR ↗</a><button class="player-btn homebrew-link" type="button" data-load-console="GAME BOY">CARREGAR NO NEXUS</button></div></article>
-  <article class="homebrew-card"><div class="homebrew-info"><span class="homebrew-console">MEGA DRIVE · GRATUITO</span><h3>OLD TOWERS</h3><p>Aventura de ação e puzzle em torres cheias de armadilhas. ROM gratuita ou pague quanto quiser.</p><a class="homebrew-link" href="https://retrosouls.itch.io/old-towers" target="_blank" rel="noopener">BAIXAR COM O CRIADOR ↗</a><button class="player-btn homebrew-link" type="button" data-load-console="MEGA DRIVE">CARREGAR NO NEXUS</button></div></article>
+  <article class="homebrew-card" data-category="NINTENDO"><div class="homebrew-info"><span class="homebrew-console">NES · GRATUITO</span><h3>BÖBL</h3><p>Plataforma e exploração com física. ROM disponibilizada pelo próprio estúdio.</p><a class="homebrew-link" href="https://morphcatgames.itch.io/bobl" target="_blank" rel="noopener">BAIXAR COM O CRIADOR ↗</a><button class="player-btn homebrew-link" type="button" data-load-console="NINTENDO">CARREGAR NO NEXUS</button></div></article>
+  <article class="homebrew-card" data-category="GAME BOY"><div class="homebrew-info"><span class="homebrew-console">GAME BOY / COLOR · GRATUITO</span><h3>TOBU TOBU GIRL DELUXE</h3><p>Arcade de plataforma para Game Boy e Game Boy Color. Código aberto e ROM gratuita.</p><a class="homebrew-link" href="https://tangramgames.itch.io/tobu-tobu-girl-deluxe" target="_blank" rel="noopener">BAIXAR COM O CRIADOR ↗</a><button class="player-btn homebrew-link" type="button" data-load-console="GAME BOY">CARREGAR NO NEXUS</button></div></article>
+  <article class="homebrew-card" data-category="MEGA DRIVE"><div class="homebrew-info"><span class="homebrew-console">MEGA DRIVE · GRATUITO</span><h3>OLD TOWERS</h3><p>Aventura de ação e puzzle em torres cheias de armadilhas. ROM gratuita ou pague quanto quiser.</p><a class="homebrew-link" href="https://retrosouls.itch.io/old-towers" target="_blank" rel="noopener">BAIXAR COM O CRIADOR ↗</a><button class="player-btn homebrew-link" type="button" data-load-console="MEGA DRIVE">CARREGAR NO NEXUS</button></div></article>
   <article class="homebrew-card"><div class="homebrew-info"><span class="homebrew-console">NES · GRATUITO</span><h3>SPACEGULLS</h3><p>Plataforma de ação com pássaros no espaço, do estúdio Morphcat Games.</p><a class="homebrew-link" href="https://morphcatgames.itch.io/spacegulls" target="_blank" rel="noopener">BAIXAR COM O CRIADOR ↗</a><button class="player-btn homebrew-link" type="button" data-load-console="NINTENDO">CARREGAR NO NEXUS</button></div></article>
  </div>
  <div class="notice"><b>Como jogar:</b> os jogos não serão abertos em outro site. Selecione uma ROM autorizada e o NEXUS executará o jogo neste mesmo endereço, mantendo a ponte do controle ativa.</div>
@@ -179,6 +179,20 @@ body{isolation:isolate;background:#08090d}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw(0);else requestAnimationFrame(frame);
 })();
 const cards=[...document.querySelectorAll('.console')];
+const homebrewLibrary=document.getElementById('homebrewLibrary');
+const homebrewCards=[...homebrewLibrary.querySelectorAll('.homebrew-card')];
+const noCategoryGames=document.createElement('p');
+noCategoryGames.id='noCategoryGames';noCategoryGames.hidden=true;
+noCategoryGames.textContent='Ainda não há jogos cadastrados para esta categoria.';
+noCategoryGames.style.cssText='color:#aaa;padding:20px 4px';
+homebrewLibrary.querySelector('.homebrew-grid').before(noCategoryGames);
+function showCategoryGames(category){
+ homebrewLibrary.hidden=false;
+ let visible=0;
+ homebrewCards.forEach(game=>{const show=game.dataset.category===category;game.hidden=!show;if(show)visible++;});
+ noCategoryGames.hidden=visible!==0;
+ homebrewLibrary.querySelector('h2').textContent='Jogos disponíveis · '+category;
+}
 const search=document.getElementById('search');
 search.addEventListener('input',()=>{const q=search.value.toLocaleLowerCase('pt-BR');cards.forEach(c=>c.hidden=!c.dataset.name.toLocaleLowerCase('pt-BR').includes(q));});
 let selectedCore=null;
@@ -187,6 +201,7 @@ const romInput=document.getElementById('romFile'),launchButton=document.getEleme
 cards.forEach(card=>card.addEventListener('click',()=>{
  cards.forEach(c=>c.classList.remove('active'));card.classList.add('active');
  const title=card.querySelector('strong').textContent;selectedCore=coreMap[title];
+ showCategoryGames(title);
  document.getElementById('libraryTitle').textContent=title;
  document.getElementById('emptyTitle').textContent='Biblioteca '+title;
  document.getElementById('emptyText').textContent='Console selecionado. Para testar, escolha um arquivo de jogo compatível no painel Central de jogos.';
