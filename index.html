@@ -59,6 +59,15 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
  </div>
 </section>
 
+
+<section class="library" id="nexusTestGame">
+ <div class="library-top"><h2>NEXUS MINI ARCADE</h2><span class="tag">JOGO DE TESTE</span></div>
+ <div style="padding:16px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
+  <p>Jogo original de teste, sem precisar escolher arquivo. Use as setas para mover e Enter para iniciar.</p>
+  <canvas id="nexusCanvas" width="640" height="360" style="display:block;width:100%;max-width:640px;height:auto;aspect-ratio:16/9;background:#080b12;border:1px solid #6a542b;border-radius:12px;touch-action:none"></canvas>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center"><button id="nexusStart" class="player-btn">INICIAR JOGO</button><strong id="nexusScore" style="color:#f1d18a">PONTOS: 0</strong><span id="nexusGameStatus" style="color:#aaa">Pronto para testar.</span></div>
+ </div>
+</section>
 <section class="library" id="controllerTest">
  <div class="library-top"><h2>Teste do controle</h2><span class="tag" id="padStatus">AGUARDANDO</span></div>
  <div style="padding:18px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
@@ -196,6 +205,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
  });
 })();
 
+
+/* NEXUS Mini Arcade: jogo original para testar renderização e comandos da ponte */
+(()=>{
+ const canvas=document.getElementById('nexusCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d'),start=document.getElementById('nexusStart'),scoreEl=document.getElementById('nexusScore'),status=document.getElementById('nexusGameStatus');
+ const W=canvas.width,H=canvas.height,keys=new Set();let running=false,score=0,player={x:70,y:180,r:13},stars=[],last=0,raf=0;
+ function reset(){score=0;player={x:70,y:180,r:13};stars=[];for(let i=0;i<7;i++)stars.push({x:190+i*62,y:55+((i*71)%245),r:8,taken:false});scoreEl.textContent='PONTOS: 0';}
+ function draw(){ctx.fillStyle='#080b12';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#1b2636';ctx.lineWidth=1;for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.fillStyle='#d7ad55';ctx.font='bold 16px Arial';ctx.fillText('NEXUS RETRO · COLETE AS ESTRELAS',18,27);
+ stars.forEach(s=>{if(s.taken)return;ctx.save();ctx.translate(s.x,s.y);ctx.fillStyle='#f1d18a';ctx.shadowColor='#d7ad55';ctx.shadowBlur=16;ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?4:s.r;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore()});
+ ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#d7ad55';ctx.shadowColor='#f1d18a';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-12,-11);ctx.lineTo(-7,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();ctx.restore();
+ if(!running){ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText(score?'MUITO BEM!':'PRESSIONE INICIAR',W/2,H/2+65);ctx.textAlign='left'} }
+ function tick(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;const speed=3.6*dt;if(keys.has('ArrowUp')||keys.has('w'))player.y-=speed;if(keys.has('ArrowDown')||keys.has('s'))player.y+=speed;if(keys.has('ArrowLeft')||keys.has('a'))player.x-=speed;if(keys.has('ArrowRight')||keys.has('d'))player.x+=speed;player.x=Math.max(18,Math.min(W-18,player.x));player.y=Math.max(42,Math.min(H-18,player.y));stars.forEach(s=>{if(!s.taken&&Math.hypot(player.x-s.x,player.y-s.y)<22){s.taken=true;score++;scoreEl.textContent='PONTOS: '+score}});if(score===stars.length){running=false;status.textContent='Todas as estrelas coletadas!';start.textContent='JOGAR NOVAMENTE';draw();return}draw();raf=requestAnimationFrame(tick)}
+ function begin(){cancelAnimationFrame(raf);reset();running=true;status.textContent='Use as setas do controle/celular para mover.';start.textContent='REINICIAR';last=performance.now();draw();raf=requestAnimationFrame(tick)}
+ window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key)){keys.add(e.key);e.preventDefault()} });window.addEventListener('keyup',e=>keys.delete(e.key));start.addEventListener('click',begin);
+ // toque no canvas permite teste mesmo sem controle
+ let touch=null;canvas.addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!touch||!running)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;player.x+=dx*W/canvas.clientWidth;player.y+=dy*H/canvas.clientHeight;touch={x:e.clientX,y:e.clientY}});canvas.addEventListener('pointerup',()=>touch=null);
+ reset();draw();
+})();
 </script>
 </body>
 </html>
