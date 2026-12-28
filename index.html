@@ -45,7 +45,8 @@ body{isolation:isolate;background:#08090d}
 #nexusMusicToggle{margin-left:10px;font-size:11px;padding:10px 13px;background:#171717;color:#f1d18a;border:1px solid #80652f} 
 @media(max-width:650px){#nexusMusicToggle{margin:10px 0 0;width:100%}}
 /* Player NEXUS */
-.player-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.player-btn{background:#d7ad55;color:#111;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}.player-btn:disabled{opacity:.45}.player-select{background:#171717;color:#f6f2e9;border:1px solid #6a542b;border-radius:9px;padding:11px;max-width:100%}#game{width:100%;height:min(68vh,620px);min-height:300px;background:#000;border-radius:12px;overflow:hidden}#game canvas{max-width:100%;max-height:100%}.player-status{color:#f1d18a;font-size:12px;margin-top:12px;line-height:1.5}
+.player-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.player-btn{background:#d7ad55;color:#111;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}.player-btn:disabled{opacity:.45}.player-select{background:#171717;color:#f6f2e9;border:1px solid #6a542b;border-radius:9px;padding:11px;max-width:100%}#game{width:100%;height:min(68vh,620px);min-height:300px;background:#000;border-radius:12px;overflow:hidden}#game canvas{max-width:100%;max-height:100%}
+#game:fullscreen,#game:-webkit-full-screen{width:100vw;height:100vh;min-height:100vh;max-height:none;border-radius:0;background:#000}#game:fullscreen canvas,#game:-webkit-full-screen canvas{max-width:100vw;max-height:100vh;object-fit:contain}.player-status{color:#f1d18a;font-size:12px;margin-top:12px;line-height:1.5}
 
 .homebrew-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
 .homebrew-card[hidden]{display:none!important}\n.homebrew-card{display:grid;grid-template-columns:42% 1fr;min-height:190px;background:linear-gradient(145deg,#1d1b17,#101010);border:1px solid #393126;border-radius:14px;overflow:hidden}
@@ -307,10 +308,16 @@ cards.forEach(card=>card.addEventListener('click',()=>{
  document.getElementById('gamePlayer').scrollIntoView({behavior:'smooth',block:'center'});
 }));
 romInput.addEventListener('change',()=>{playerStatus.textContent=romInput.files&&romInput.files[0]?'Arquivo selecionado: '+romInput.files[0].name:'Nenhum arquivo selecionado.';});
+function enterGameFullscreen(game){
+ const request=game.requestFullscreen||game.webkitRequestFullscreen;
+ if(!request){playerStatus.textContent='Jogo aberto. Este navegador não oferece tela cheia automática; use o botão de tela cheia do player.';return;}
+ try{const result=request.call(game);if(result&&typeof result.then==='function')result.catch(()=>{playerStatus.textContent='Jogo aberto. O navegador bloqueou a tela cheia automática; use o botão de tela cheia do player.';});}
+ catch(error){playerStatus.textContent='Jogo aberto. Não foi possível ativar tela cheia automaticamente neste navegador.';}
+}
 function launchRomFile(file,coreInfo){
  if(!file||!coreInfo){playerStatus.textContent='Arquivo ou console incompatível.';return;}
  selectedCore=coreInfo;document.getElementById('selectedSystem').textContent='Jogo recebido: '+file.name+' · '+coreInfo.label;
- const game=document.getElementById('game');game.style.display='block';game.innerHTML='';playerStatus.textContent='Preparando o emulador '+coreInfo.label+'…';
+ const game=document.getElementById('game');game.style.display='block';game.innerHTML='';playerStatus.textContent='Preparando o emulador '+coreInfo.label+'…';enterGameFullscreen(game);
  const romUrl=URL.createObjectURL(file);
  window.EJS_player='#game';window.EJS_core=coreInfo.core;window.EJS_gameUrl=romUrl;window.EJS_gameName=file.name;window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_startOnLoaded=true;window.EJS_color='#d7ad55';window.EJS_language='pt_BR';window.EJS_threads=false;window.EJS_volume=0.8;window.EJS_gameID=Array.from(file.name).reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7);window.EJS_controlScheme=coreInfo.core;window.EJS_cacheConfig={enabled:true,cacheMaxSizeMB:1024,cacheMaxAgeMins:10080};window.EJS_screenCapture={photo:{source:'canvas',format:'png',upscale:1},video:{format:'detect',upscale:1,fps:30}};
   // Mantém a leitura nativa do Gamepad API e os menus oficiais do EmulatorJS.
