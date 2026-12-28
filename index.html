@@ -75,7 +75,6 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 </main>
 <footer><span>NEXUS RETRO</span><span>FEITO PARA A TELA GRANDE · 2026</span></footer>
 </div>
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 const cards=[...document.querySelectorAll('.console')];
 const search=document.getElementById('search');
@@ -112,35 +111,53 @@ setInterval(checkPads,250);
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
 
-/* Ponte de controle: recebe teclas do celular por WebRTC via PeerJS */
+/* Ponte de controle: carrega PeerJS somente após o toque, sem bloquear o restante da página */
 (function(){
  const start=document.getElementById('startBridge'),status=document.getElementById('tvBridgeStatus'),code=document.getElementById('tvBridgeCode'),help=document.getElementById('tvBridgeHelp'),keysBox=document.getElementById('tvBridgeKeys');
- if(!start)return; let peer=null,conn=null; const down=new Set();
+ if(!start)return;
+ let peer=null,conn=null,loading=false;
+ const down=new Set();
  function keyEvent(key,type){
   const map={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,Enter:13,Shift:16,z:90,x:88,a:65,s:83,q:81,w:87};
-  const ev=new KeyboardEvent(type,{key,bubbles:true,cancelable:true,code:key.length===1?'Key'+key.toUpperCase():key,keyCode:map[key]||0,which:map[key]||0});
-  document.dispatchEvent(ev);window.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true,cancelable:true,code:ev.code,keyCode:map[key]||0,which:map[key]||0}));
+  const opts={key,bubbles:true,cancelable:true,code:key.length===1?'Key'+key.toUpperCase():key,keyCode:map[key]||0,which:map[key]||0};
+  document.dispatchEvent(new KeyboardEvent(type,opts));
+  window.dispatchEvent(new KeyboardEvent(type,opts));
  }
- function showKeys(arr){keysBox.innerHTML='';arr.forEach(k=>{const s=document.createElement('span');s.textContent=k;s.style.cssText='border:1px solid #d7ad55;color:#f1d18a;border-radius:20px;padding:5px 9px;font-size:11px';keysBox.appendChild(s);});}
- start.addEventListener('click',()=>{
-  if(!window.Peer){status.textContent='Não foi possível carregar o serviço de conexão. Atualize a página.';return;}
-  start.disabled=true;status.textContent='Conectando serviço de pareamento…';
-  peer=new Peer(undefined,{debug:1});
-  peer.on('open',id=>{code.textContent=id;status.textContent='AGUARDANDO CELULAR';help.textContent='Abra nexus-retro/controle.html no celular e informe este código. Ambos precisam de internet.';});
-  peer.on('connection',c=>{
-   if(conn&&conn.open)conn.close();conn=c;
-   conn.on('open',()=>{status.textContent='CELULAR CONECTADO';help.textContent='Aperte os botões do controle conectado ao celular.';});
-   conn.on('data',data=>{
-    if(!data||!Array.isArray(data.keys))return;
-    const next=new Set(data.keys);
-    down.forEach(k=>{if(!next.has(k))keyEvent(k,'keyup');});
-    next.forEach(k=>{if(!down.has(k))keyEvent(k,'keydown');});
-    down.clear();next.forEach(k=>down.add(k));showKeys([...down]);
+ function showKeys(arr){
+  keysBox.innerHTML='';
+  arr.forEach(k=>{const s=document.createElement('span');s.textContent=k;s.style.cssText='border:1px solid #d7ad55;color:#f1d18a;border-radius:20px;padding:5px 9px;font-size:11px';keysBox.appendChild(s);});
+ }
+ function connectPeer(){
+  if(!window.Peer){status.textContent='Serviço carregado, iniciando pareamento…';}
+  try{
+   peer=new window.Peer(undefined,{debug:1});
+   peer.on('open',id=>{code.textContent=id;status.textContent='AGUARDANDO CELULAR';help.textContent='No celular, abra controle.html e digite este código. Mantenha a TV nesta página.';start.disabled=false;start.textContent='PONTE ATIVA';});
+   peer.on('connection',c=>{
+    if(conn&&conn.open)conn.close();
+    conn=c;
+    conn.on('open',()=>{status.textContent='CELULAR CONECTADO';help.textContent='Conexão estabelecida. Pressione os botões do controle.';});
+    conn.on('data',data=>{
+     if(!data||!Array.isArray(data.keys))return;
+     const next=new Set(data.keys);
+     down.forEach(k=>{if(!next.has(k))keyEvent(k,'keyup');});
+     next.forEach(k=>{if(!down.has(k))keyEvent(k,'keydown');});
+     down.clear();next.forEach(k=>down.add(k));showKeys([...down]);
+    });
+    conn.on('close',()=>{down.forEach(k=>keyEvent(k,'keyup'));down.clear();status.textContent='CELULAR DESCONECTADO';});
+    conn.on('error',()=>{status.textContent='ERRO NA CONEXÃO COM O CELULAR';});
    });
-   conn.on('close',()=>{down.forEach(k=>keyEvent(k,'keyup'));down.clear();status.textContent='CELULAR DESCONECTADO';});
-   conn.on('error',()=>{status.textContent='ERRO NA CONEXÃO';});
-  });
-  peer.on('error',err=>{status.textContent='Falha na conexão: '+(err.type||'erro');start.disabled=false;});
+   peer.on('error',err=>{status.textContent='Erro de conexão: '+(err.type||'desconhecido');start.disabled=false;start.textContent='TENTAR NOVAMENTE';});
+  }catch(e){status.textContent='Falha ao iniciar: '+e.message;start.disabled=false;start.textContent='TENTAR NOVAMENTE';}
+ }
+ start.addEventListener('click',()=>{
+  if(loading||peer)return;
+  loading=true;start.disabled=true;status.textContent='Carregando serviço de conexão…';help.textContent='Aguarde alguns segundos.';
+  if(window.Peer){loading=false;connectPeer();return;}
+  const script=document.createElement('script');
+  script.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';
+  script.onload=()=>{loading=false;if(window.Peer)connectPeer();else{status.textContent='O serviço abriu, mas não foi reconhecido.';start.disabled=false;start.textContent='TENTAR NOVAMENTE';}};
+  script.onerror=()=>{loading=false;status.textContent='Não foi possível baixar o serviço. Verifique a internet da TV e tente novamente.';start.disabled=false;start.textContent='TENTAR NOVAMENTE';};
+  document.head.appendChild(script);
  });
 })();
 
