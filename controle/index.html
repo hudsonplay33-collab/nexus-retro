@@ -8,6 +8,7 @@
 <section class="panel"><div id="status" class="status">1. Aguardando controle USB…</div><p id="detail">Toque em iniciar para liberar a leitura do controle.</p><button id="activate">INICIAR CONTROLE</button>
 <div class="grid" id="keys"></div></section>
 <section class="panel"><div class="status">2. Conectar à TV</div><p>Aponte a câmera para o QR Code exibido na TV. A conexão será preenchida automaticamente.</p><button id="scanQr">ESCANEAR QR CODE COM A CÂMERA</button><video id="qrVideo" playsinline style="display:none;width:100%;margin-top:12px;border-radius:12px;background:#000"></video><p id="scanStatus" class="muted">Ou, se preferir, digite o código manualmente:</p><input id="peerCode" autocomplete="off" autocapitalize="none" placeholder="Código mostrado na TV"><button id="connect">CONECTAR À TV</button><button id="sendTest" style="background:#29251b;color:#f1d18a;border:1px solid #8b713b">ENVIAR TESTE PARA A TV</button><p id="testResult" class="muted">Use depois de conectar para verificar a transmissão.</p><p id="connection" class="muted">Ainda não conectado.</p></section>
+<section class="panel"><div class="status">3. Enviar jogo para a TV</div><p>Baixe uma ROM gratuita no celular, selecione o arquivo aqui e envie pela conexão direta. O arquivo não fica hospedado no site.</p><input id="romUpload" type="file" accept=".sfc,.smc,.fig,.nes,.md,.gen,.bin,.gb,.gbc,.gba"><button id="sendRom">ENVIAR JOGO PARA A TV</button><p id="romStatus" class="muted">Conecte à TV antes de enviar. Formatos: SNES, Mega Drive, NES, Game Boy e GBA.</p></section>
 <p class="muted">Celular e TV precisam de internet e devem permanecer com estas páginas abertas. Esta é uma versão experimental; a compatibilidade depende do navegador Tizen e da conexão WebRTC.</p></main>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -26,7 +27,7 @@ document.getElementById('connect').onclick=()=>{
  if(!window.Peer){connection.textContent='Não foi possível carregar o serviço de conexão.';return;}
  if(peer)peer.destroy();peer=new Peer();
  connection.textContent='Conectando…';
- peer.on('open',()=>{conn=peer.connect(id,{reliable:true});conn.on('open',()=>{connection.textContent='CONECTADO À TV';connection.className='status ok';});conn.on('data',data=>{if(data&&data.ack){document.getElementById('testResult').textContent='SUCESSO: a TV recebeu o teste e respondeu!';}if(data&&data.keysAck){document.getElementById('testResult').textContent='TV CONFIRMOU: '+(data.keys.length?data.keys.join(', '):'nenhuma tecla pressionada');}});conn.on('close',()=>{connection.textContent='Conexão encerrada.';});conn.on('error',()=>{connection.textContent='Erro ao conectar. Confira o código e tente novamente.';});});
+ peer.on('open',()=>{conn=peer.connect(id,{reliable:true});conn.on('open',()=>{connection.textContent='CONECTADO À TV';connection.className='status ok';});conn.on('data',data=>{if(data&&data.ack){document.getElementById('testResult').textContent='SUCESSO: a TV recebeu o teste e respondeu!';}if(data&&data.keysAck){document.getElementById('testResult').textContent='TV CONFIRMOU: '+(data.keys.length?data.keys.join(', '):'nenhuma tecla pressionada');}if(data&&data.romAck==='start'){document.getElementById('romStatus').textContent='TV pronta para receber o arquivo…';}if(data&&data.romAck==='done'){document.getElementById('romStatus').textContent='JOGO RECEBIDO! Confira o emulador na TV.';}if(data&&data.romAck==='error'){document.getElementById('romStatus').textContent='A TV não reconheceu esse formato.';}});conn.on('close',()=>{connection.textContent='Conexão encerrada.';});conn.on('error',()=>{connection.textContent='Erro ao conectar. Confira o código e tente novamente.';});});
  peer.on('error',e=>{connection.textContent='Falha: '+(e.type||'erro');});
 };
 function tick(){
@@ -52,6 +53,25 @@ function tick(){
  }
  requestAnimationFrame(tick);
 }
+document.getElementById('sendRom').onclick=async()=>{
+ const file=document.getElementById('romUpload').files[0],out=document.getElementById('romStatus');
+ if(!conn||!conn.open){out.textContent='Conecte à TV primeiro.';return;}
+ if(!file){out.textContent='Escolha uma ROM no celular.';return;}
+ const allowed=['sfc','smc','fig','nes','md','gen','bin','gb','gbc','gba'],ext=file.name.toLowerCase().split('.').pop();
+ if(!allowed.includes(ext)){out.textContent='Formato não suportado.';return;}
+ const size=16*1024,total=Math.ceil(file.size/size);out.textContent='Preparando '+file.name+' ('+Math.ceil(file.size/1024)+' KB)…';
+ conn.send({romStart:true,name:file.name,size:file.size,total});
+ await new Promise(r=>setTimeout(r,250));
+ try{
+  for(let i=0;i<total;i++){
+   const buffer=await file.slice(i*size,Math.min(file.size,(i+1)*size)).arrayBuffer();
+   conn.send({romChunk:i,chunk:buffer});
+   out.textContent='Enviando para TV: '+Math.round((i+1)/total*100)+'%';
+   await new Promise(r=>setTimeout(r,12));
+  }
+  conn.send({romEnd:true});out.textContent='Arquivo enviado. Aguardando confirmação da TV…';
+ }catch(e){out.textContent='Falha no envio: '+e.message;}
+};
 window.addEventListener('gamepadconnected',e=>{statusEl.textContent='CONTROLE DETECTADO';statusEl.className='status ok';detail.textContent=e.gamepad.id;});
 tick();
 </script></body></html>
