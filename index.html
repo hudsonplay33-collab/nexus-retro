@@ -353,7 +353,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
  stars.forEach(s=>{if(s.taken)return;ctx.save();ctx.translate(s.x,s.y);ctx.fillStyle='#f1d18a';ctx.shadowColor='#d7ad55';ctx.shadowBlur=16;ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?4:s.r;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore()});
  ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#d7ad55';ctx.shadowColor='#f1d18a';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-12,-11);ctx.lineTo(-7,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();ctx.restore();
  if(!running){ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText(score?'MUITO BEM!':'PRESSIONE INICIAR',W/2,H/2+65);ctx.textAlign='left'} }
- function tick(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;const speed=3.6*dt;if(keys.has('ArrowUp')||keys.has('w'))player.y-=speed;if(keys.has('ArrowDown')||keys.has('s'))player.y+=speed;if(keys.has('ArrowLeft')||keys.has('a'))player.x-=speed;if(keys.has('ArrowRight')||keys.has('d'))player.x+=speed;player.x=Math.max(18,Math.min(W-18,player.x));player.y=Math.max(42,Math.min(H-18,player.y));stars.forEach(s=>{if(!s.taken&&Math.hypot(player.x-s.x,player.y-s.y)<22){s.taken=true;score++;scoreEl.textContent='PONTOS: '+score}});if(score===stars.length){running=false;status.textContent='Todas as estrelas coletadas!';start.textContent='JOGAR NOVAMENTE';draw();return}draw();raf=requestAnimationFrame(tick)}
+ function readGamepad(){
+  let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean);}catch(e){}
+  if(!pads.length)return {x:0,y:0,confirm:false};
+  const p=pads.find(g=>g.connected)||pads[0];if(!p)return {x:0,y:0,confirm:false};
+  let x=0,y=0;
+  // Analógico esquerdo padrão: eixo 0 horizontal, eixo 1 vertical.
+  if(p.axes&&p.axes.length>=2){if(Math.abs(p.axes[0])>0.18)x=p.axes[0];if(Math.abs(p.axes[1])>0.18)y=p.axes[1];}
+  // Direcional digital padrão (D-pad) em botões 12,13,14,15.
+  if(p.buttons&&p.buttons.length>=16){
+   if(p.buttons[14]?.pressed)x=-1;if(p.buttons[15]?.pressed)x=1;
+   if(p.buttons[12]?.pressed)y=-1;if(p.buttons[13]?.pressed)y=1;
+  }
+  // Fallback para controles que expõem o D-pad como eixo/hat.
+  if(p.axes&&p.axes.length>=4){
+   const hx=p.axes[2],hy=p.axes[3];
+   if(Math.abs(hx)>0.5)x=hx;if(Math.abs(hy)>0.5)y=hy;
+  }
+  return {x,y,confirm:!!(p.buttons&&p.buttons[0]?.pressed)};
+ }
+ function tick(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;const pad=readGamepad();const speed=3.6*dt;
+ if(keys.has('ArrowUp')||keys.has('w'))player.y-=speed;if(keys.has('ArrowDown')||keys.has('s'))player.y+=speed;if(keys.has('ArrowLeft')||keys.has('a'))player.x-=speed;if(keys.has('ArrowRight')||keys.has('d'))player.x+=speed;
+ if(pad.y<-.18)player.y-=speed*Math.min(1,Math.abs(pad.y));if(pad.y>.18)player.y+=speed*Math.min(1,Math.abs(pad.y));if(pad.x<-.18)player.x-=speed*Math.min(1,Math.abs(pad.x));if(pad.x>.18)player.x+=speed*Math.min(1,Math.abs(pad.x));
+ player.x=Math.max(18,Math.min(W-18,player.x));player.y=Math.max(42,Math.min(H-18,player.y));stars.forEach(s=>{if(!s.taken&&Math.hypot(player.x-s.x,player.y-s.y)<22){s.taken=true;score++;scoreEl.textContent='PONTOS: '+score}});if(score===stars.length){running=false;status.textContent='Todas as estrelas coletadas!';start.textContent='JOGAR NOVAMENTE';draw();return}draw();raf=requestAnimationFrame(tick)}
  function begin(){cancelAnimationFrame(raf);reset();running=true;status.textContent='Use as setas do controle/celular para mover.';start.textContent='REINICIAR';last=performance.now();draw();raf=requestAnimationFrame(tick)}
  window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key)){keys.add(e.key);e.preventDefault()} });window.addEventListener('keyup',e=>keys.delete(e.key));start.addEventListener('click',begin);
  // toque no canvas permite teste mesmo sem controle
