@@ -137,6 +137,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
     conn=c;
     conn.on('open',()=>{status.textContent='CELULAR CONECTADO';help.textContent='Conexão estabelecida. Pressione os botões do controle.';});
     conn.on('data',data=>{
+     if(data&&data.test){status.textContent='TESTE RECEBIDO DA TV';help.textContent='A TV recebeu o teste manual enviado pelo celular.';conn.send({ack:true});return;}
      if(!data||!Array.isArray(data.keys))return;
      const next=new Set(data.keys);
      down.forEach(k=>{if(!next.has(k))keyEvent(k,'keyup');});
