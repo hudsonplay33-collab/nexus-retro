@@ -244,10 +244,14 @@ function checkPads(){
  }
  const p=pads[0];padStatus.textContent='CONTROLE DETECTADO';padName.textContent=p.id||'Controle conectado';
  const pressed=Array.from(p.buttons).map((b,i)=>b.pressed?i:null).filter(v=>v!==null);
- const axes=Array.from(p.axes).map((v,i)=>'Eixo '+i+': '+v.toFixed(2)).join(' · ');
- padDetails.textContent='Controle '+(p.index+1)+' · '+p.buttons.length+' botões · '+(pressed.length?'Botões pressionados: '+pressed.join(', '):'Pressione um botão para testar')+(axes?' · '+axes:'');
+ const axes=Array.from(p.axes).map((v,i)=>'Eixo '+i+': '+v.toFixed(3)).join(' · ');
+ const buttonValues=Array.from(p.buttons).map((b,i)=>({i,value:Number(b.value||0),pressed:!!b.pressed})).filter(b=>b.pressed||b.value>0.05);
+ const buttonText=buttonValues.length?buttonValues.map(b=>'B'+b.i+'='+b.value.toFixed(2)).join(' · '):'nenhum botão pressionado';
+ padDetails.textContent='Índice '+p.index+' · mapping: '+(p.mapping||'não padronizado')+' · '+p.buttons.length+' botões · '+p.axes.length+' eixos | '+buttonText+' | '+(axes||'sem eixos');
  padButtons.innerHTML='';
- p.buttons.forEach((b,i)=>{if(b.pressed){const el=document.createElement('span');el.textContent='BOTÃO '+i;el.style.cssText='border:1px solid #d7ad55;color:#f1d18a;border-radius:20px;padding:6px 10px;font-size:11px';padButtons.appendChild(el);}});
+ const addIndicator=(label,value)=>{const el=document.createElement('span');el.textContent=label;el.style.cssText='border:1px solid #d7ad55;color:#f1d18a;border-radius:20px;padding:6px 10px;font-size:11px';padButtons.appendChild(el);};
+ pressed.forEach(i=>addIndicator('BOTÃO '+i,''));
+ p.axes.forEach((v,i)=>{if(Math.abs(v)>0.18)addIndicator('EIXO '+i+': '+v.toFixed(2),'');});
 }
 window.addEventListener('gamepadconnected',checkPads);
 window.addEventListener('gamepaddisconnected',checkPads);
