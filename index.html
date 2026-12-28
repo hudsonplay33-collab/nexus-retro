@@ -241,7 +241,7 @@ body{isolation:isolate;background:#08090d}
   sprite('kong',w*.76,ground-13*scale+bob*.5,scale);
   ctx.fillStyle='#d7ad55';ctx.globalAlpha=.65;ctx.font='bold 11px monospace';ctx.fillText('PIXEL WORLDS  •  ARCADE LEGENDS',18,h-18);ctx.globalAlpha=1;
  }
- function frame(t){if(t-last>28){draw(t);last=t}requestAnimationFrame(frame)}
+ function frame(t){const game=document.getElementById('game');if(game&&game.style.display!=='none')return;if(t-last>45){draw(t);last=t}requestAnimationFrame(frame)}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw(0);else requestAnimationFrame(frame);
 })();
 const cards=[...document.querySelectorAll('.console')];
@@ -327,7 +327,7 @@ function enterGameFullscreen(game){
 function launchRomFile(file,coreInfo){
  if(!file||!coreInfo){playerStatus.textContent='Arquivo ou console incompatível.';return;}
  selectedCore=coreInfo;document.getElementById('selectedSystem').textContent='Jogo recebido: '+file.name+' · '+coreInfo.label;
- const game=document.getElementById('game');game.style.display='block';game.innerHTML='';playerStatus.textContent='Preparando o emulador '+coreInfo.label+'…';enterGameFullscreen(game);
+ const game=document.getElementById('game');game.style.display='block';game.innerHTML='';const wall=document.getElementById('nexusRetroWall');if(wall)wall.style.display='none';playerStatus.textContent='Preparando o emulador '+coreInfo.label+'…';enterGameFullscreen(game);
  const romUrl=URL.createObjectURL(file);
  window.EJS_player='#game';window.EJS_core=coreInfo.core;window.EJS_gameUrl=romUrl;window.EJS_gameName=file.name;window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_startOnLoaded=true;window.EJS_color='#d7ad55';window.EJS_language='pt_BR';window.EJS_threads=false;window.EJS_volume=0.8;window.EJS_gameID=Array.from(file.name).reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7);window.EJS_controlScheme=coreInfo.core;window.EJS_cacheConfig={enabled:true,cacheMaxSizeMB:1024,cacheMaxAgeMins:10080};window.EJS_screenCapture={photo:{source:'canvas',format:'png',upscale:1},video:{format:'detect',upscale:1,fps:30}};
   // Mantém a leitura nativa do Gamepad API e os menus oficiais do EmulatorJS.
@@ -445,7 +445,7 @@ window.addEventListener('gamepadconnected',()=>{padScanStarted=true;checkPads();
 window.addEventListener('gamepaddisconnected',checkPads);
 window.addEventListener('focus',checkPads);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPads();});
-setInterval(checkPads,100);
+setInterval(()=>{const game=document.getElementById('game');if(!game||game.style.display==='none')checkPads();},500);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
 
 /* Ponte de controle: carrega PeerJS somente após o toque, sem bloquear o restante da página */
