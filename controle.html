@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS RETRO — Teste do controle</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b45a;--bg:#090909;--panel:#171717}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#252015,#090909 55%);color:#f4f0e5;font:16px system-ui,Arial;padding:22px}
+main{max-width:680px;margin:auto}.brand{color:var(--gold);letter-spacing:.18em;font-weight:800;font-size:13px}
+h1{font-size:clamp(27px,6vw,40px);margin:8px 0}p{color:#c7c1b2;line-height:1.5}
+.panel{background:var(--panel);border:1px solid #4a3c1d;border-radius:16px;padding:18px;margin:18px 0}
+.status{font-weight:800;color:#ffcc66}.ok{color:#79df9a}
+button{background:var(--gold);color:#17130a;border:0;border-radius:10px;padding:13px 18px;font-weight:800;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.key{padding:12px 4px;text-align:center;border:1px solid #51472f;border-radius:9px;color:#aaa}
+.key.on{background:#d7b45a;color:#111;border-color:#ffe39a;font-weight:900}
+small{color:#9b9588}
+</style>
+</head>
+<body><main>
+<div class="brand">NEXUS RETRO</div><h1>Teste do controle no celular</h1>
+<p>Conecte o controle ao Galaxy A07 por cabo USB. Depois toque em “Ativar teste” e aperte os botões do controle.</p>
+<section class="panel">
+<div id="status" class="status">Aguardando ativação…</div>
+<p id="detail">Nenhum controle detectado ainda.</p>
+<button id="activate">Ativar teste</button>
+<div class="grid" id="keys"></div>
+</section>
+<p><small>Este teste verifica se o navegador do celular consegue ler o controle. Ainda não conecta o controle à TV.</small></p>
+</main>
+<script>
+const statusEl=document.getElementById('status'),detail=document.getElementById('detail'),keys=document.getElementById('keys');
+let active=false;
+for(let i=0;i<16;i++){const d=document.createElement('div');d.className='key';d.id='b'+i;d.textContent='Botão '+i;keys.appendChild(d)}
+document.getElementById('activate').addEventListener('click',()=>{active=true;statusEl.textContent='Teste ativo — aperte os botões';statusEl.className='status';});
+function tick(){
+ if(active){
+  const pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean);
+  if(pads.length){
+   const p=pads[0];statusEl.textContent='CONTROLE DETECTADO';statusEl.className='status ok';
+   detail.textContent=(p.id||'Controle')+' · '+p.buttons.length+' botões · '+p.axes.length+' eixos';
+   for(let i=0;i<16;i++){const el=document.getElementById('b'+i),b=p.buttons[i];el.classList.toggle('on',!!(b&&(b.pressed||b.value>.5)))}
+  }else{statusEl.textContent='Aguardando controle…';statusEl.className='status';detail.textContent='O navegador ainda não encontrou um gamepad. Pressione um botão depois de conectar o cabo.';for(let i=0;i<16;i++)document.getElementById('b'+i).classList.remove('on')}
+ }
+ requestAnimationFrame(tick);
+}
+window.addEventListener('gamepadconnected',e=>{statusEl.textContent='CONTROLE DETECTADO';statusEl.className='status ok';detail.textContent=e.gamepad.id});
+tick();
+</script></body></html>
