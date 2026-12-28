@@ -146,13 +146,16 @@ cards.forEach(card=>card.addEventListener('click',()=>{
  document.getElementById('gamePlayer').scrollIntoView({behavior:'smooth',block:'center'});
 }));
 romInput.addEventListener('change',()=>{playerStatus.textContent=romInput.files&&romInput.files[0]?'Arquivo selecionado: '+romInput.files[0].name:'Nenhum arquivo selecionado.';});
-launchButton.addEventListener('click',()=>{
- const file=romInput.files&&romInput.files[0];if(!selectedCore||!file){playerStatus.textContent='Escolha primeiro um console e um arquivo de jogo.';return;}
- const game=document.getElementById('game');game.style.display='block';game.innerHTML='';playerStatus.textContent='Preparando o emulador '+selectedCore.label+'… Aguarde o carregamento dos componentes.';
+function launchRomFile(file,coreInfo){
+ if(!file||!coreInfo){playerStatus.textContent='Arquivo ou console incompatível.';return;}
+ selectedCore=coreInfo;document.getElementById('selectedSystem').textContent='Jogo recebido: '+file.name+' · '+coreInfo.label;
+ const game=document.getElementById('game');game.style.display='block';game.innerHTML='';playerStatus.textContent='Preparando o emulador '+coreInfo.label+'…';
  const romUrl=URL.createObjectURL(file);
- window.EJS_player='#game';window.EJS_core=selectedCore.core;window.EJS_gameUrl=romUrl;window.EJS_gameName=file.name;window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_startOnLoaded=true;window.EJS_color='#d7ad55';window.EJS_language='pt_BR';window.EJS_threads=false;
- const loader=document.createElement('script');loader.src='https://cdn.emulatorjs.org/stable/data/loader.js';loader.onload=()=>{playerStatus.textContent='Emulador carregado. Se a TV suportar este core, o jogo deverá iniciar abaixo.';};loader.onerror=()=>{playerStatus.textContent='Não foi possível carregar o emulador. Verifique a internet da TV e a compatibilidade do navegador.';};document.body.appendChild(loader);
-});
+ window.EJS_player='#game';window.EJS_core=coreInfo.core;window.EJS_gameUrl=romUrl;window.EJS_gameName=file.name;window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_startOnLoaded=true;window.EJS_color='#d7ad55';window.EJS_language='pt_BR';window.EJS_threads=false;
+ const previous=document.getElementById('nexus-emulator-loader');if(previous)previous.remove();
+ const loader=document.createElement('script');loader.id='nexus-emulator-loader';loader.src='https://cdn.emulatorjs.org/stable/data/loader.js';loader.onload=()=>{playerStatus.textContent='Emulador iniciado. O controle do celular pode enviar os comandos para este jogo.';};loader.onerror=()=>{playerStatus.textContent='Não foi possível carregar o emulador. Verifique a internet da TV.';};document.body.appendChild(loader);
+}
+launchButton.addEventListener('click',()=>{const file=romInput.files&&romInput.files[0];if(!selectedCore||!file){playerStatus.textContent='Escolha primeiro um console e um arquivo de jogo.';return;}launchRomFile(file,selectedCore);});
 
 const padStatus=document.getElementById('padStatus');
 const padName=document.getElementById('padName');
@@ -182,7 +185,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
 (function(){
  const start=document.getElementById('startBridge'),status=document.getElementById('tvBridgeStatus'),code=document.getElementById('tvBridgeCode'),help=document.getElementById('tvBridgeHelp'),keysBox=document.getElementById('tvBridgeKeys'),qr=document.getElementById('tvBridgeQr'),qrImage=document.getElementById('tvBridgeQrImage');
  if(!start)return;
- let peer=null,conn=null,loading=false;
+ let peer=null,conn=null,loading=false,romTransfer=null;
  const down=new Set();
  function keyEvent(key,type){
   const map={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,Enter:13,Shift:16,z:90,x:88,a:65,s:83,q:81,w:87};
@@ -206,8 +209,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
     let receivedCount=0;
     conn.on('data',data=>{
      receivedCount++;
+     if(data&&data.romStart){romTransfer={name:data.name,size:data.size,total:data.total,chunks:[]};status.textContent='RECEBENDO JOGO';help.textContent='Transferindo '+data.name+' do celular para a TV…';conn.send({romAck:'start'});return;}
+     if(data&&data.romChunk!==undefined&&romTransfer){romTransfer.chunks[data.romChunk]=data.chunk;status.textContent='RECEBENDO JOGO';help.textContent='Blocos recebidos: '+romTransfer.chunks.filter(Boolean).length+'/'+romTransfer.total;return;}
+     if(data&&data.romEnd&&romTransfer){
+      const transfer=romTransfer;romTransfer=null;
+      const blob=new Blob(transfer.chunks,{type:'application/octet-stream'});const file=new File([blob],transfer.name,{type:'application/octet-stream'});
+      const ext=transfer.name.toLowerCase().split('.').pop();const info=({sfc:{core:'snes',label:'SNES'},smc:{core:'snes',label:'SNES'},fig:{core:'snes',label:'SNES'},md:{core:'segaMD',label:'Mega Drive'},gen:{core:'segaMD',label:'Mega Drive'},bin:{core:'segaMD',label:'Mega Drive'},nes:{core:'nes',label:'NES'},gb:{core:'gb',label:'Game Boy'},gbc:{core:'gb',label:'Game Boy Color'},gba:{core:'gba',label:'Game Boy Advance'}})[ext];
+      if(info){launchRomFile(file,info);status.textContent='JOGO RECEBIDO NA TV';help.textContent=transfer.name+' pronto para iniciar no NEXUS.';conn.send({romAck:'done'});}
+      else{status.textContent='FORMATO NÃO SUPORTADO';help.textContent='Arquivo recebido, mas a extensão não é compatível.';conn.send({romAck:'error'});}
+      return;
+     }
      if(data&&data.test){status.textContent='TESTE RECEBIDO DA TV';help.textContent='A TV recebeu o teste manual enviado pelo celular.';conn.send({ack:true});return;}
-     if(!data||!Array.isArray(data.keys)){status.textContent='DADO RECEBIDO ('+receivedCount+')';help.textContent='A conexão está enviando dados, mas o formato do comando não foi reconhecido.';return;}
+     if(!data||!Array.isArray(data.keys)){status.textContent='DADO RECEBIDO ('+receivedCount+')';help.textContent='Dado recebido.';return;}
      status.textContent='COMANDOS RECEBIDOS: '+receivedCount;
      help.textContent='Último pacote recebido da conexão do celular.';
      const next=new Set(data.keys);
