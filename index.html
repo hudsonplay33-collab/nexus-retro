@@ -57,6 +57,12 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
   <button class="console" data-name="Nintendo NES"><div class="glyph">▣</div><strong>NINTENDO</strong><small>NES · 8-BIT</small></button>
   <button class="console" data-name="Game Boy Color"><div class="glyph">▤</div><strong>GAME BOY</strong><small>GB · GBC</small></button>
   <button class="console" data-name="Game Boy Advance GBA"><div class="glyph">◆</div><strong>GAME BOY ADVANCE</strong><small>GBA · 32-BIT</small></button>
+  <button class="console" data-name="Nintendo 64"><div class="glyph">◉</div><strong>NINTENDO 64</strong><small>N64 · 64-BIT</small></button>
+  <button class="console" data-name="Master System Sega"><div class="glyph">◇</div><strong>MASTER SYSTEM</strong><small>SEGA · 8-BIT</small></button>
+  <button class="console" data-name="Game Gear Sega"><div class="glyph">▣</div><strong>GAME GEAR</strong><small>SEGA · PORTÁTIL</small></button>
+  <button class="console" data-name="Atari 2600"><div class="glyph">✣</div><strong>ATARI 2600</strong><small>ATARI · 8-BIT</small></button>
+  <button class="console" data-name="Atari 7800"><div class="glyph">✣</div><strong>ATARI 7800</strong><small>ATARI · 8-BIT</small></button>
+  <button class="console" data-name="PC Engine TurboGrafx"><div class="glyph">▱</div><strong>PC ENGINE</strong><small>TURBOGRAFX · 8/16-BIT</small></button>
  </div>
 </section>
 
@@ -82,10 +88,10 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
   </article>
   <article class="homebrew-card">
    <img src="https://cdn.mobygames.com/covers/18252780-dottie-flowers-snes-front-cover.png" alt="Dottie Flowers - capa do jogo" loading="lazy">
-   <div class="homebrew-info"><span class="homebrew-console">SUPER NINTENDO</span><h3>DOTTIE FLOWERS</h3><p>Aventura de plataforma com seis fases. O criador disponibiliza a ROM digital gratuitamente.</p><a class="player-btn homebrew-link" href="https://goldlocke.itch.io/dottie-flowers" target="_blank" rel="noopener">BAIXAR ROM</a></div>
+   <div class="homebrew-info"><span class="homebrew-console">SUPER NINTENDO</span><h3>DOTTIE FLOWERS</h3><p>Aventura de plataforma com seis fases. O criador disponibiliza a ROM digital gratuitamente.</p><button class="player-btn homebrew-link" type="button" data-load-console="SUPER NINTENDO">CARREGAR NO NEXUS</button></div>
   </article>
  </div>
- <div class="notice"><b>Importante:</b> por enquanto, os jogos abrem nas páginas oficiais dos desenvolvedores. Não hospedei cópias das ROMs no NEXUS sem uma autorização explícita de redistribuição. A integração direta ao emulador será a próxima etapa.</div>
+ <div class="notice"><b>Como jogar:</b> os jogos não serão abertos em outro site. Selecione uma ROM autorizada e o NEXUS executará o jogo neste mesmo endereço, mantendo a ponte do controle ativa.</div>
 </section>
 
 <section class="library" id="nexusTestGame">
@@ -124,7 +130,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
  <div class="library-top"><h2 id="libraryTitle">Sua biblioteca</h2><span class="tag">EM PREPARAÇÃO</span></div>
  <div class="empty"><div class="disc">◎</div><strong id="emptyTitle">Escolha um console para começar</strong><p id="emptyText">Sua coleção aparecerá aqui. Nesta primeira etapa estamos preparando a interface; o emulador e os jogos serão integrados e testados separadamente para garantir compatibilidade com o navegador da sua Samsung TV.</p></div>
 </section>
-<div class="notice"><b>Importante:</b> o player NEXUS usa EmulatorJS e precisa de uma ROM compatível escolhida pelo usuário. O jogo homebrew acima abre a versão oficial hospedada pelo desenvolvedor. Use somente jogos que você tenha direito de utilizar.</div>
+<div class="notice"><b>Biblioteca em expansão:</b> o NEXUS agora reconhece mais plataformas. A compatibilidade e a velocidade dependem do navegador da TV; alguns sistemas podem exigir BIOS. Use somente ROMs que você tenha direito de utilizar.</div>
 </main>
 <footer><span>NEXUS RETRO</span><span>FEITO PARA A TELA GRANDE · 2026</span></footer>
 </div>
@@ -133,7 +139,7 @@ const cards=[...document.querySelectorAll('.console')];
 const search=document.getElementById('search');
 search.addEventListener('input',()=>{const q=search.value.toLocaleLowerCase('pt-BR');cards.forEach(c=>c.hidden=!c.dataset.name.toLocaleLowerCase('pt-BR').includes(q));});
 let selectedCore=null;
-const coreMap={'SUPER NINTENDO':{core:'snes',label:'SNES',ext:'.smc, .sfc, .fig'},'MEGA DRIVE':{core:'segaMD',label:'Mega Drive',ext:'.md, .gen, .bin, .smd'},'NINTENDO':{core:'nes',label:'NES',ext:'.nes, .unf, .unif'},'GAME BOY':{core:'gb',label:'Game Boy / Color',ext:'.gb, .gbc'},'GAME BOY ADVANCE':{core:'gba',label:'Game Boy Advance',ext:'.gba'}};
+const coreMap={'SUPER NINTENDO':{core:'snes',label:'SNES',ext:'.smc, .sfc, .fig'},'MEGA DRIVE':{core:'segaMD',label:'Mega Drive',ext:'.md, .gen, .bin, .smd'},'NINTENDO':{core:'nes',label:'NES',ext:'.nes, .unf, .unif'},'GAME BOY':{core:'gb',label:'Game Boy / Color',ext:'.gb, .gbc'},'GAME BOY ADVANCE':{core:'gba',label:'Game Boy Advance',ext:'.gba'},'NINTENDO 64':{core:'n64',label:'Nintendo 64',ext:'.z64, .n64, .v64'},'MASTER SYSTEM':{core:'segaMS',label:'Sega Master System',ext:'.sms'},'GAME GEAR':{core:'segaGG',label:'Sega Game Gear',ext:'.gg'},'ATARI 2600':{core:'atari2600',label:'Atari 2600',ext:'.a26, .bin'},'ATARI 7800':{core:'atari7800',label:'Atari 7800',ext:'.a78'},'PC ENGINE':{core:'pce',label:'PC Engine',ext:'.pce'}};
 const romInput=document.getElementById('romFile'),launchButton=document.getElementById('launchGame'),playerStatus=document.getElementById('playerStatus');
 cards.forEach(card=>card.addEventListener('click',()=>{
  cards.forEach(c=>c.classList.remove('active'));card.classList.add('active');
@@ -156,6 +162,16 @@ function launchRomFile(file,coreInfo){
  const loader=document.createElement('script');loader.id='nexus-emulator-loader';loader.src='https://cdn.emulatorjs.org/stable/data/loader.js';loader.onload=()=>{playerStatus.textContent='Emulador iniciado. O controle do celular pode enviar os comandos para este jogo.';};loader.onerror=()=>{playerStatus.textContent='Não foi possível carregar o emulador. Verifique a internet da TV.';};document.body.appendChild(loader);
 }
 launchButton.addEventListener('click',()=>{const file=romInput.files&&romInput.files[0];if(!selectedCore||!file){playerStatus.textContent='Escolha primeiro um console e um arquivo de jogo.';return;}launchRomFile(file,selectedCore);});
+document.querySelectorAll('[data-load-console]').forEach(btn=>btn.addEventListener('click',()=>{
+ const title=btn.dataset.loadConsole;selectedCore=coreMap[title];
+ const card=cards.find(c=>c.querySelector('strong').textContent===title);
+ if(card){cards.forEach(c=>c.classList.remove('active'));card.classList.add('active');}
+ document.getElementById('selectedSystem').textContent='Console selecionado: '+selectedCore.label+' · Formatos: '+selectedCore.ext;
+ romInput.accept=selectedCore.ext.replaceAll(', ', ',');romInput.value='';
+ playerStatus.textContent='Escolha a ROM de '+selectedCore.label+' no seu dispositivo. O jogo abrirá aqui mesmo.';
+ document.getElementById('gamePlayer').scrollIntoView({behavior:'smooth',block:'center'});
+ romInput.click();
+}));
 
 const padStatus=document.getElementById('padStatus');
 const padName=document.getElementById('padName');
@@ -214,7 +230,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
      if(data&&data.romEnd&&romTransfer){
       const transfer=romTransfer;romTransfer=null;
       const blob=new Blob(transfer.chunks,{type:'application/octet-stream'});const file=new File([blob],transfer.name,{type:'application/octet-stream'});
-      const ext=transfer.name.toLowerCase().split('.').pop();const info=({sfc:{core:'snes',label:'SNES'},smc:{core:'snes',label:'SNES'},fig:{core:'snes',label:'SNES'},md:{core:'segaMD',label:'Mega Drive'},gen:{core:'segaMD',label:'Mega Drive'},bin:{core:'segaMD',label:'Mega Drive'},nes:{core:'nes',label:'NES'},gb:{core:'gb',label:'Game Boy'},gbc:{core:'gb',label:'Game Boy Color'},gba:{core:'gba',label:'Game Boy Advance'}})[ext];
+      const ext=transfer.name.toLowerCase().split('.').pop();const info=({sfc:{core:'snes',label:'SNES'},smc:{core:'snes',label:'SNES'},fig:{core:'snes',label:'SNES'},md:{core:'segaMD',label:'Mega Drive'},gen:{core:'segaMD',label:'Mega Drive'},bin:{core:'segaMD',label:'Mega Drive'},smd:{core:'segaMD',label:'Mega Drive'},nes:{core:'nes',label:'NES'},unf:{core:'nes',label:'NES'},unif:{core:'nes',label:'NES'},gb:{core:'gb',label:'Game Boy'},gbc:{core:'gb',label:'Game Boy Color'},gba:{core:'gba',label:'Game Boy Advance'},z64:{core:'n64',label:'Nintendo 64'},n64:{core:'n64',label:'Nintendo 64'},v64:{core:'n64',label:'Nintendo 64'},sms:{core:'segaMS',label:'Master System'},gg:{core:'segaGG',label:'Game Gear'},a26:{core:'atari2600',label:'Atari 2600'},a78:{core:'atari7800',label:'Atari 7800'},pce:{core:'pce',label:'PC Engine'}})[ext];
       if(info){launchRomFile(file,info);status.textContent='JOGO RECEBIDO NA TV';help.textContent=transfer.name+' pronto para iniciar no NEXUS.';conn.send({romAck:'done'});}
       else{status.textContent='FORMATO NÃO SUPORTADO';help.textContent='Arquivo recebido, mas a extensão não é compatível.';conn.send({romAck:'error'});}
       return;
