@@ -72,6 +72,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
  <div style="padding:18px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
   <div id="selectedSystem">Escolha um console acima para preparar o jogo.</div>
   <div class="player-tools"><input id="romFile" type="file" accept=".smc,.sfc,.fig,.nes,.unf,.unif,.md,.gen,.bin,.smd,.gb,.gbc,.gba,.zip" class="player-select"><button id="launchGame" class="player-btn" disabled>ABRIR JOGO</button></div>
+  <div class="player-tools"><button id="scanZipLibrary" class="player-btn" type="button">EXTRAIR ZIPs DO GITHUB</button><select id="extractedRomSelect" class="player-select" style="min-width:220px;flex:1" disabled><option value="">Nenhum jogo extraído</option></select><button id="launchExtractedRom" class="player-btn" type="button" disabled>JOGAR SELECIONADO</button></div>
   <div id="playerStatus" class="player-status">Selecione um console e escolha um arquivo de jogo compatível que você tenha direito de usar.</div>
   <div id="game" style="display:none;margin-top:16px"></div>
  </div>
@@ -169,6 +170,54 @@ function launchRomFile(file,coreInfo){
  const loader=document.createElement('script');loader.id='nexus-emulator-loader';loader.src='https://cdn.emulatorjs.org/stable/data/loader.js';loader.onload=()=>{playerStatus.textContent='Emulador iniciado. O controle do celular pode enviar os comandos para este jogo.';};loader.onerror=()=>{playerStatus.textContent='Não foi possível carregar o emulador. Verifique a internet da TV.';};document.body.appendChild(loader);
 }
 launchButton.addEventListener('click',()=>{const file=romInput.files&&romInput.files[0];if(!selectedCore||!file){playerStatus.textContent='Escolha primeiro um console e um arquivo de jogo.';return;}launchRomFile(file,selectedCore);});
+
+const scanZipButton=document.getElementById('scanZipLibrary');
+const extractedRomSelect=document.getElementById('extractedRomSelect');
+const launchExtractedRom=document.getElementById('launchExtractedRom');
+let extractedRoms=[];
+const systemFolders={'SUPER NINTENDO':'snes','MEGA DRIVE':'megadrive','NINTENDO':'nes','GAME BOY':'gb','GAME BOY ADVANCE':'gba','NINTENDO 64':'n64','MASTER SYSTEM':'mastersystem','GAME GEAR':'gamegear','ATARI 2600':'atari2600','ATARI 7800':'atari7800','PC ENGINE':'pcengine'};
+async function loadZipLibrary(){
+ if(!selectedCore){playerStatus.textContent='Escolha primeiro um console.';return;}
+ scanZipButton.disabled=true;scanZipButton.textContent='PROCURANDO ZIPs…';playerStatus.textContent='Procurando arquivos ZIP na pasta do console no GitHub…';
+ try{
+  if(!window.JSZip){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Não foi possível carregar o extrator ZIP.'));document.head.appendChild(s);});}
+  const title=cards.find(c=>c.classList.contains('active'))?.querySelector('strong')?.textContent;
+  const folder=systemFolders[title];if(!folder)throw new Error('Pasta deste console ainda não configurada.');
+  const api='https://api.github.com/repos/hudsonplay33-collab/nexus-retro/contents/roms/'+folder;
+  const response=await fetch(api,{headers:{Accept:'application/vnd.github+json'}});
+  if(!response.ok)throw new Error('Não consegui acessar a pasta '+folder+' no GitHub (HTTP '+response.status+').');
+  const entries=await response.json();const zips=entries.filter(x=>x.type==='file'&&x.name.toLowerCase().endsWith('.zip'));
+  if(!zips.length)throw new Error('Não encontrei arquivos ZIP na pasta roms/'+folder+'. Confira se os ZIPs foram enviados para essa pasta.');
+  extractedRoms=[];
+  const allowed=selectedCore.ext.split(',').map(x=>x.trim().replace('.','').toLowerCase());
+  for(const item of zips){
+   playerStatus.textContent='Extraindo '+item.name+'…';
+   const fileResponse=await fetch(item.download_url);if(!fileResponse.ok)throw new Error('Falha ao baixar '+item.name+'.');
+   const zip=await JSZip.loadAsync(await fileResponse.arrayBuffer());
+   for(const [name,entry] of Object.entries(zip.files)){
+    if(entry.dir||name.startsWith('__MACOSX/'))continue;
+    const ext=name.split('.').pop().toLowerCase();
+    if(!allowed.includes(ext))continue;
+    const blob=await entry.async('blob');
+    extractedRoms.push({name:name.split('/').pop(),blob});
+   }
+  }
+  extractedRomSelect.innerHTML='';
+  if(!extractedRoms.length)throw new Error('Os ZIPs foram abertos, mas não encontrei ROM compatível com '+selectedCore.label+'.');
+  extractedRoms.forEach((rom,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=rom.name;extractedRomSelect.appendChild(option);});
+  extractedRomSelect.disabled=false;launchExtractedRom.disabled=false;
+  playerStatus.textContent='Extração concluída! '+extractedRoms.length+' jogo(s) encontrado(s) em '+zips.length+' ZIP(s).';
+ }catch(error){playerStatus.textContent=error.message||'Erro ao extrair os arquivos ZIP.';}
+ finally{scanZipButton.disabled=false;scanZipButton.textContent='EXTRAIR ZIPs DO GITHUB';}
+}
+scanZipButton.addEventListener('click',loadZipLibrary);
+launchExtractedRom.addEventListener('click',()=>{
+ const rom=extractedRoms[Number(extractedRomSelect.value)];
+ if(!rom||!selectedCore){playerStatus.textContent='Selecione um jogo extraído.';return;}
+ const file=new File([rom.blob],rom.name,{type:'application/octet-stream'});
+ launchRomFile(file,selectedCore);
+});
+
 document.querySelectorAll('[data-load-console]').forEach(btn=>btn.addEventListener('click',()=>{
  const title=btn.dataset.loadConsole;selectedCore=coreMap[title];
  const card=cards.find(c=>c.querySelector('strong').textContent===title);
