@@ -410,6 +410,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
   return {x,y,confirm:pressed(0)||pressed(1)};
  }
  function tick(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;const pad=readGamepad();const speed=3.6*dt;
+ const rawPads=(()=>{try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected)}catch(e){return []}})();
+ if(rawPads.length){const gp=rawPads[0];const ax=Array.from(gp.axes||[]).map((v,i)=>'A'+i+':'+Number(v).toFixed(2)).join(' ');const bt=Array.from(gp.buttons||[]).map((b,i)=>b.pressed?'B'+i:'').filter(Boolean).join(' ');status.textContent='CONTROLE '+gp.id+' | '+(ax||'sem eixos')+' | '+(bt||'sem botão')+' | movimento: '+pad.x.toFixed(1)+','+pad.y.toFixed(1);}else{status.textContent='Nenhum controle visível para o mini game. Clique em INICIAR e pressione um botão do controle.';}
  if(keys.has('ArrowUp')||keys.has('w'))player.y-=speed;if(keys.has('ArrowDown')||keys.has('s'))player.y+=speed;if(keys.has('ArrowLeft')||keys.has('a'))player.x-=speed;if(keys.has('ArrowRight')||keys.has('d'))player.x+=speed;
  if(pad.y<-.18)player.y-=speed*Math.min(1,Math.abs(pad.y));if(pad.y>.18)player.y+=speed*Math.min(1,Math.abs(pad.y));if(pad.x<-.18)player.x-=speed*Math.min(1,Math.abs(pad.x));if(pad.x>.18)player.x+=speed*Math.min(1,Math.abs(pad.x));
  player.x=Math.max(18,Math.min(W-18,player.x));player.y=Math.max(42,Math.min(H-18,player.y));stars.forEach(s=>{if(!s.taken&&Math.hypot(player.x-s.x,player.y-s.y)<22){s.taken=true;score++;scoreEl.textContent='PONTOS: '+score}});if(score===stars.length){running=false;status.textContent='Todas as estrelas coletadas!';start.textContent='JOGAR NOVAMENTE';draw();return}draw();raf=requestAnimationFrame(tick)}
