@@ -23,7 +23,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 
 /* Papel de parede retrô animado: arte original em pixel art, atrás da interface */
-#nexusRetroWall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.30;image-rendering:pixelated}
+ #nexusRetroWall{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.48;image-rendering:pixelated}
 body{isolation:isolate;background:#08090d}
 .shell{position:relative;z-index:1}
 /* Player NEXUS */
@@ -148,23 +148,35 @@ body{isolation:isolate;background:#08090d}
 <footer><span>NEXUS RETRO</span><span>FEITO PARA A TELA GRANDE · 2026</span></footer>
 </div>
 <script>
-/* Cenário retrô em movimento — cenas originais inspiradas na era 8/16-bit */
+/* Papel de parede pixel-art: heróis retrô originais inspirados em plataformas clássicas */
 (()=>{
  const canvas=document.createElement('canvas');canvas.id='nexusRetroWall';canvas.setAttribute('aria-hidden','true');document.body.prepend(canvas);
- const ctx=canvas.getContext('2d',{alpha:true});let w=0,h=0,dpr=1,last=0,offset=0;
- const resize=()=>{dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
+ const ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,offset=0,last=0;
+ const resize=()=>{dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
  addEventListener('resize',resize,{passive:true});resize();
- const scenes=[
-  (x,y,s)=>{ctx.fillStyle='#172b45';ctx.fillRect(x,y,210*s,100*s);ctx.fillStyle='#4e9c78';for(let i=0;i<7;i++)ctx.fillRect(x+(i*31+8)*s,y+(58-(i%3)*9)*s,22*s,42*s);ctx.fillStyle='#d7ad55';ctx.fillRect(x+28*s,y+25*s,12*s,12*s);ctx.fillRect(x+145*s,y+18*s,12*s,12*s);ctx.fillStyle='#e5c16b';ctx.fillRect(x+82*s,y+68*s,18*s,18*s);ctx.fillStyle='#27354b';ctx.fillRect(x+88*s,y+54*s,7*s,14*s);},
-  (x,y,s)=>{ctx.fillStyle='#111b35';ctx.fillRect(x,y,210*s,100*s);ctx.fillStyle='#e6d27b';for(let i=0;i<18;i++){let sx=x+((i*47)%195)*s,sy=y+((i*29)%85)*s;ctx.fillRect(sx,sy,2*s,2*s)}ctx.fillStyle='#56b8d5';ctx.fillRect(x+95*s,y+22*s,20*s,35*s);ctx.fillStyle='#d7ad55';ctx.fillRect(x+101*s,y+12*s,8*s,12*s);ctx.fillStyle='#d75d62';ctx.fillRect(x+88*s,y+38*s,34*s,5*s);},
-  (x,y,s)=>{ctx.fillStyle='#28203b';ctx.fillRect(x,y,210*s,100*s);ctx.fillStyle='#d7ad55';ctx.fillRect(x+24*s,y+70*s,160*s,5*s);ctx.fillStyle='#e8b95c';ctx.fillRect(x+45*s,y+42*s,42*s,20*s);ctx.fillStyle='#161616';ctx.fillRect(x+52*s,y+57*s,10*s,10*s);ctx.fillRect(x+72*s,y+57*s,10*s,10*s);ctx.fillStyle='#8dd0cb';ctx.fillRect(x+145*s,y+22*s,18*s,18*s);},
-  (x,y,s)=>{ctx.fillStyle='#1c2630';ctx.fillRect(x,y,210*s,100*s);ctx.fillStyle='#5eaa82';ctx.fillRect(x+20*s,y+62*s,170*s,38*s);ctx.fillStyle='#d7ad55';ctx.fillRect(x+65*s,y+30*s,18*s,32*s);ctx.fillRect(x+58*s,y+25*s,32*s,9*s);ctx.fillStyle='#e8d49b';ctx.fillRect(x+135*s,y+45*s,25*s,17*s);ctx.fillStyle='#151515';ctx.fillRect(x+140*s,y+58*s,7*s,8*s);ctx.fillRect(x+153*s,y+58*s,7*s,8*s);}
- ];
- function frame(t){const dt=Math.min((t-last)/1000,.05);last=t;offset=(offset+dt*19)%(250);ctx.clearRect(0,0,w,h);const tileW=Math.max(210,Math.min(270,w*.24)),scale=tileW/210,rows=Math.ceil(h/(100*scale))+1,cols=Math.ceil(w/tileW)+2;
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=c*tileW-(offset*scale),y=r*100*scale+((c%2)*18*scale)-20;ctx.save();ctx.globalAlpha=.72;scenes[(c+r*2)%scenes.length](x,y,scale);ctx.restore()}
- requestAnimationFrame(frame)}
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(frame);
- else {ctx.globalAlpha=.55;scenes[0](20,40,2);}
+ const sprites={
+ mario:{map:['....RRRRRR....','...RRRRRRRR...','...SSSSSSS....','..SSKSSSKS....','..SSSSSSSS....','...SSMMSS.....','....BBBB......','...BBBBBB.....','...BBYYBB.....','...BBYYBB.....','....BB..BB....','....BB..BB....','...WWW..WWW...','...WWW..WWW...'],colors:{R:'#d94135',S:'#f0b77b',K:'#29202a',M:'#5b2c25',B:'#315eb0',Y:'#e8bd52',W:'#f1e8d6'}},
+ sonic:{map:['......BBBB....','....BBBBBBBB..','...BBBBBBBBBB.','..BBBBBBBBBBB.','..BBBBBBBB....','..BBBBWWBB....','...BBBWWBB....','....BBBBBB....','.....BBBB.....','....RR..RR....','...RRR..RRR...'],colors:{B:'#258bdc',W:'#f5f0d8',R:'#d94135'}},
+ kong:{map:['....BBBBBB....','..BBBBBBBBBB..','.BBBBBBBBBBBB.','.BBSSBBBBSSBB.','..SSSSSSSSSS..','..SSKSSSSKSS..','..SSSSMMMMSS..','...SSMMMMSS...','....BBBBBB....','...BBBBBBBB...','..BBBB..BBBB..','..BBBB..BBBB..','..WW......WW..'],colors:{B:'#8b542f',S:'#c78b57',K:'#241a16',M:'#39211b',W:'#c78b57'}}
+ };
+ function sprite(name,x,y,scale){const s=sprites[name];s.map.forEach((row,iy)=>[...row].forEach((ch,ix)=>{if(s.colors[ch]){ctx.fillStyle=s.colors[ch];ctx.fillRect(Math.round(x+ix*scale),Math.round(y+iy*scale),scale,scale)}}))}
+ function draw(t){
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#080d1b';ctx.fillRect(0,0,w,h);
+  // estrelas e cenário em camadas
+  for(let i=0;i<70;i++){const x=(i*137+Math.floor(t*.008))%(w+20),y=(i*71)%Math.max(1,h);ctx.fillStyle=i%3?'#8a805e':'#d7ad55';ctx.fillRect(x,y,2,2)}
+  const ground=h*.73;ctx.fillStyle='#172c3b';ctx.fillRect(0,ground,w,h-ground);
+  ctx.fillStyle='#315d42';for(let x=-40;x<w+50;x+=42){ctx.fillRect(x,ground-18,34,18);ctx.fillRect(x+8,ground-28,18,10)}
+  // blocos flutuantes
+  for(let x=35;x<w;x+=Math.max(180,w/4)){ctx.fillStyle='#b77a32';ctx.fillRect(x,ground-125,34,30);ctx.strokeStyle='#f1d18a';ctx.strokeRect(x+.5,ground-124.5,33,29);ctx.fillStyle='#f1d18a';ctx.fillRect(x+14,ground-116,6,12)}
+  const scale=Math.max(3,Math.min(6,w/230));
+  const bob=Math.sin(t*.0015)*5;
+  sprite('mario',w*.15,ground-14*scale+ bob,scale);
+  sprite('sonic',w*.47,ground-11*scale- Math.abs(Math.sin(t*.002))*10,scale);
+  sprite('kong',w*.76,ground-13*scale+bob*.5,scale);
+  ctx.fillStyle='#d7ad55';ctx.globalAlpha=.65;ctx.font='bold 11px monospace';ctx.fillText('PIXEL WORLDS  •  ARCADE LEGENDS',18,h-18);ctx.globalAlpha=1;
+ }
+ function frame(t){if(t-last>28){draw(t);last=t}requestAnimationFrame(frame)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw(0);else requestAnimationFrame(frame);
 })();
 const cards=[...document.querySelectorAll('.console')];
 const search=document.getElementById('search');
