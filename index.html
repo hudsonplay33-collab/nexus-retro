@@ -351,8 +351,18 @@ async function loadZipLibrary(){
   const api='https://api.github.com/repos/hudsonplay33-collab/nexus-retro/contents/roms/'+folder;
   const response=await fetch(api,{headers:{Accept:'application/vnd.github+json'}});
   if(!response.ok)throw new Error('Não consegui acessar a pasta '+folder+' no GitHub (HTTP '+response.status+').');
-  const entries=await response.json();const zips=entries.filter(x=>x.type==='file'&&x.name.toLowerCase().endsWith('.zip'));
-  if(!zips.length)throw new Error('Não encontrei arquivos ZIP na pasta roms/'+folder+'. Confira se os ZIPs foram enviados para essa pasta.');
+  const entries=await response.json();
+  let zips=entries.filter(x=>x.type==='file'&&x.name.toLowerCase().endsWith('.zip')).map(x=>({name:x.name,download_url:x.download_url}));
+  // Também procura ZIPs anexados à última publicação (GitHub Releases), que aceita arquivos grandes.
+  if(folder==='arcade'){
+   const releaseResponse=await fetch('https://api.github.com/repos/hudsonplay33-collab/nexus-retro/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+   if(releaseResponse.ok){
+    const release=await releaseResponse.json();
+    const releaseZips=(release.assets||[]).filter(x=>x.name.toLowerCase().endsWith('.zip')).map(x=>({name:x.name,download_url:x.browser_download_url}));
+    zips=[...zips,...releaseZips];
+   }
+  }
+  if(!zips.length)throw new Error('Não encontrei ZIPs em roms/'+folder+(folder==='arcade'?' nem nos arquivos da última publicação do GitHub. Envie o KOF 2002 em Releases.':'. Confira a pasta no GitHub.'));
   extractedRoms=[];
   const allowed=selectedCore.ext.split(',').map(x=>x.trim().replace('.','').toLowerCase());
   for(const item of zips){
