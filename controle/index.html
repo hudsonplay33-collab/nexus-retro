@@ -23,7 +23,7 @@ document.getElementById('connect').onclick=()=>{
  if(!window.Peer){connection.textContent='Não foi possível carregar o serviço de conexão.';return;}
  if(peer)peer.destroy();peer=new Peer();
  connection.textContent='Conectando…';
- peer.on('open',()=>{conn=peer.connect(id,{reliable:true});conn.on('open',()=>{connection.textContent='CONECTADO À TV';connection.className='status ok';});conn.on('data',data=>{if(data&&data.ack){document.getElementById('testResult').textContent='SUCESSO: a TV recebeu o teste e respondeu!';}});conn.on('close',()=>{connection.textContent='Conexão encerrada.';});conn.on('error',()=>{connection.textContent='Erro ao conectar. Confira o código e tente novamente.';});});
+ peer.on('open',()=>{conn=peer.connect(id,{reliable:true});conn.on('open',()=>{connection.textContent='CONECTADO À TV';connection.className='status ok';});conn.on('data',data=>{if(data&&data.ack){document.getElementById('testResult').textContent='SUCESSO: a TV recebeu o teste e respondeu!';}if(data&&data.keysAck){document.getElementById('testResult').textContent='TV CONFIRMOU: '+(data.keys.length?data.keys.join(', '):'nenhuma tecla pressionada');}});conn.on('close',()=>{connection.textContent='Conexão encerrada.';});conn.on('error',()=>{connection.textContent='Erro ao conectar. Confira o código e tente novamente.';});});
  peer.on('error',e=>{connection.textContent='Falha: '+(e.type||'erro');});
 };
 function tick(){
@@ -43,7 +43,7 @@ function tick(){
    const serialized=JSON.stringify(keys);
    if(conn&&conn.open&&serialized!==lastSent){
     conn.send({keys});lastSent=serialized;
-    if(keys.length){detail.textContent=(p.id||'Controle USB')+' · ENVIANDO: '+keys.join(', ');}
+    detail.textContent=(p.id||'Controle USB')+' · ENVIADO: '+(keys.length?keys.join(', '):'nenhuma tecla')+' · aguardando TV';
    }
   }else{statusEl.textContent='Aguardando controle USB…';statusEl.className='status';detail.textContent='Confira o cabo USB e aperte um botão no controle.';keyNames.forEach(k=>document.getElementById('k'+k).classList.remove('on'));if(conn&&conn.open&&lastSent!=='[]'){conn.send({keys:[]});lastSent='[]';}}
  }
