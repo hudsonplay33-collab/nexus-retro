@@ -381,14 +381,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
   // Usa qualquer controle conectado, sem exigir mapping="standard".
   const p=pads.find(g=>g.buttons?.some(b=>b.pressed)||g.axes?.some(v=>Math.abs(v)>0.18))||pads[0];
   if(!p)return {x:0,y:0,confirm:false};
-  const activeAxis=(indices)=>{
-   let best=0;
-   indices.forEach(i=>{const v=Number(p.axes?.[i]||0);if(Math.abs(v)>Math.abs(best))best=v;});
-   return Math.abs(best)>0.18?best:0;
-  };
-  // Compatibilidade: analógico esquerdo padrão (0/1) e eixos alternativos
-  // observados neste controle (horizontal 1/6; vertical 2/3 no testador).
-  let x=activeAxis([0,5,6]),y=activeAxis([1,2,3]);
+  const axis=(i)=>Number(p.axes?.[i]||0);
+  const active=(v)=>Math.abs(v)>0.18?v:0;
+  // Neste controle os eixos identificados no teste são:
+  // horizontal esquerdo = 1; vertical esquerdo = 2.
+  // Analógico direito = 6 (horizontal) e 3 (vertical).
+  // Só usa o padrão 0/1 como reserva quando os eixos identificados estão neutros.
+  let x=active(axis(1))||active(axis(6))||active(axis(0));
+  let y=active(axis(2))||active(axis(3))||active(axis(5));
   const pressed=i=>!!(p.buttons&&p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>0.5));
   // D-pad padrão; alguns controles expõem o direcional como botões.
   if(pressed(14)||pressed(12))x=-1;
