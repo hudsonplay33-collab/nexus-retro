@@ -7,12 +7,13 @@
 <p>Conecte o controle M5 ao Galaxy A07 por cabo USB. Deixe a página do NEXUS RETRO aberta na TV e ative a ponte nela primeiro.</p>
 <section class="panel"><div id="status" class="status">1. Aguardando controle USB…</div><p id="detail">Toque em iniciar para liberar a leitura do controle.</p><button id="activate">INICIAR CONTROLE</button>
 <div class="grid" id="keys"></div></section>
-<section class="panel"><div class="status">2. Conectar à TV</div><p>Digite o código que aparece na seção “Controle pelo celular” da TV.</p><input id="peerCode" autocomplete="off" autocapitalize="none" placeholder="Código mostrado na TV"><button id="connect">CONECTAR À TV</button><p id="connection" class="muted">Ainda não conectado.</p></section>
+<section class="panel"><div class="status">2. Conectar à TV</div><p>Digite o código que aparece na seção “Controle pelo celular” da TV.</p><input id="peerCode" autocomplete="off" autocapitalize="none" placeholder="Código mostrado na TV"><button id="connect">CONECTAR À TV</button><button id="sendTest" style="background:#29251b;color:#f1d18a;border:1px solid #8b713b">ENVIAR TESTE PARA A TV</button><p id="testResult" class="muted">Use depois de conectar para verificar a transmissão.</p><p id="connection" class="muted">Ainda não conectado.</p></section>
 <p class="muted">Celular e TV precisam de internet e devem permanecer com estas páginas abertas. Esta é uma versão experimental; a compatibilidade depende do navegador Tizen e da conexão WebRTC.</p></main>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 const statusEl=document.getElementById('status'),detail=document.getElementById('detail'),keysBox=document.getElementById('keys'),connection=document.getElementById('connection');
 let active=false,peer=null,conn=null,lastSent='';
+document.getElementById('sendTest').onclick=()=>{if(!conn||!conn.open){document.getElementById('testResult').textContent='Conecte à TV primeiro.';return;}document.getElementById('testResult').textContent='Teste enviado. Aguardando resposta da TV…';conn.send({test:true});};
 const keyNames=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','z','x','a','s','q','w','Enter','Shift'];
 keyNames.forEach(k=>{const d=document.createElement('div');d.className='key';d.id='k'+k;d.textContent=k.replace('Arrow','');keysBox.appendChild(d)});
 document.getElementById('activate').onclick=()=>{active=true;statusEl.textContent='Controle USB ativo';statusEl.className='status ok';detail.textContent='Aperte os botões do controle para testar.';};
@@ -22,7 +23,7 @@ document.getElementById('connect').onclick=()=>{
  if(!window.Peer){connection.textContent='Não foi possível carregar o serviço de conexão.';return;}
  if(peer)peer.destroy();peer=new Peer();
  connection.textContent='Conectando…';
- peer.on('open',()=>{conn=peer.connect(id,{reliable:true});conn.on('open',()=>{connection.textContent='CONECTADO À TV';connection.className='status ok';});conn.on('close',()=>{connection.textContent='Conexão encerrada.';});conn.on('error',()=>{connection.textContent='Erro ao conectar. Confira o código e tente novamente.';});});
+ peer.on('open',()=>{conn=peer.connect(id,{reliable:true});conn.on('open',()=>{connection.textContent='CONECTADO À TV';connection.className='status ok';});conn.on('data',data=>{if(data&&data.ack){document.getElementById('testResult').textContent='SUCESSO: a TV recebeu o teste e respondeu!';}});conn.on('close',()=>{connection.textContent='Conexão encerrada.';});conn.on('error',()=>{connection.textContent='Erro ao conectar. Confira o código e tente novamente.';});});
  peer.on('error',e=>{connection.textContent='Falha: '+(e.type||'erro');});
 };
 function tick(){
