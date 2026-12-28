@@ -114,6 +114,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
  <div class="library-top"><h2>Teste do controle</h2><span class="tag" id="padStatus">AGUARDANDO</span></div>
  <div style="padding:18px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
   Conecte o controle USB diretamente à TV e pressione qualquer botão ou mova o direcional.
+  <button id="activatePad" class="player-btn" type="button" style="margin-top:12px">ATIVAR / PROCURAR CONTROLE</button>
   <div id="padName" style="color:#f1d18a;font-weight:bold;margin-top:12px">Nenhum controle detectado ainda.</div>
   <div id="padDetails" style="font-size:12px;margin-top:7px;color:#999">O teste será atualizado automaticamente quando o navegador reconhecer o controle.</div>
   <div id="padButtons" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"></div>
@@ -235,28 +236,44 @@ const padStatus=document.getElementById('padStatus');
 const padName=document.getElementById('padName');
 const padDetails=document.getElementById('padDetails');
 const padButtons=document.getElementById('padButtons');
+const activatePad=document.getElementById('activatePad');
+let padScanStarted=false;
 function checkPads(){
- const pads=Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
+ let pads=[];
+ try{pads=Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);}catch(err){padDetails.textContent='O navegador bloqueou a leitura do controle: '+err.message;return;}
  if(!pads.length){
-  padStatus.textContent='AGUARDANDO';padName.textContent='Nenhum controle detectado ainda.';
-  padDetails.textContent='Conecte o controle USB à TV e pressione qualquer botão.';
+  padStatus.textContent=padScanStarted?'PROCURANDO…':'AGUARDANDO';
+  padName.textContent='Nenhum controle visível para esta página.';
+  padDetails.textContent='Deixe o controle conectado, clique em ATIVAR / PROCURAR CONTROLE e pressione um botão. Se o teste externo reconhece e este não, o navegador pode estar bloqueando a API nesta página.';
   padButtons.innerHTML='';return;
  }
- const p=pads[0];padStatus.textContent='CONTROLE DETECTADO';padName.textContent=p.id||'Controle conectado';
- const pressed=Array.from(p.buttons).map((b,i)=>b.pressed?i:null).filter(v=>v!==null);
- const axes=Array.from(p.axes).map((v,i)=>'Eixo '+i+': '+v.toFixed(3)).join(' · ');
- const buttonValues=Array.from(p.buttons).map((b,i)=>({i,value:Number(b.value||0),pressed:!!b.pressed})).filter(b=>b.pressed||b.value>0.05);
- const buttonText=buttonValues.length?buttonValues.map(b=>'B'+b.i+'='+b.value.toFixed(2)).join(' · '):'nenhum botão pressionado';
- padDetails.textContent='Índice '+p.index+' · mapping: '+(p.mapping||'não padronizado')+' · '+p.buttons.length+' botões · '+p.axes.length+' eixos | '+buttonText+' | '+(axes||'sem eixos');
+ padStatus.textContent='CONTROLE DETECTADO ('+pads.length+')';
+ padName.textContent=pads.map(p=>'['+p.index+'] '+(p.id||'Controle conectado')).join(' | ');
+ padDetails.textContent='';
  padButtons.innerHTML='';
- const addIndicator=(label,value)=>{const el=document.createElement('span');el.textContent=label;el.style.cssText='border:1px solid #d7ad55;color:#f1d18a;border-radius:20px;padding:6px 10px;font-size:11px';padButtons.appendChild(el);};
- pressed.forEach(i=>addIndicator('BOTÃO '+i,''));
- p.axes.forEach((v,i)=>{if(Math.abs(v)>0.18)addIndicator('EIXO '+i+': '+v.toFixed(2),'');});
+ pads.forEach(p=>{
+  const add=(label,active)=>{const el=document.createElement('span');el.textContent=label;el.style.cssText='border:1px solid '+(active?'#d7ad55':'#454545')+';color:'+(active?'#f1d18a':'#888')+';border-radius:20px;padding:6px 10px;font-size:11px';padButtons.appendChild(el);};
+  const pressed=Array.from(p.buttons).map((b,i)=>({i,value:Number(b.value||0),pressed:!!b.pressed})).filter(b=>b.pressed||b.value>0.05);
+  const axes=Array.from(p.axes).map((v,i)=>'Eixo '+i+': '+Number(v).toFixed(3)).join(' · ');
+  const buttonText=pressed.length?pressed.map(b=>'B'+b.i+'='+b.value.toFixed(2)).join(' · '):'nenhum botão pressionado';
+  const line=document.createElement('div');line.style.cssText='width:100%;color:#aaa;font-size:12px;margin:6px 0';line.textContent='Controle '+p.index+' · '+p.mapping+' · '+p.buttons.length+' botões · '+p.axes.length+' eixos · '+buttonText+' · '+axes;padButtons.appendChild(line);
+  pressed.forEach(b=>add('BOTÃO '+b.i+' ('+b.value.toFixed(2)+')',true));
+  p.axes.forEach((v,i)=>{if(Math.abs(v)>0.18)add('EIXO '+i+': '+Number(v).toFixed(2),true);});
+ });
 }
-window.addEventListener('gamepadconnected',checkPads);
+activatePad.addEventListener('click',()=>{
+ padScanStarted=true;
+ padStatus.textContent='ATIVANDO…';
+ padDetails.textContent='Agora pressione A, B ou mova o direcional.';
+ checkPads();
+ setTimeout(checkPads,300);
+ setTimeout(checkPads,1000);
+});
+window.addEventListener('gamepadconnected',()=>{padScanStarted=true;checkPads();});
 window.addEventListener('gamepaddisconnected',checkPads);
-setInterval(checkPads,250);
-
+window.addEventListener('focus',checkPads);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPads();});
+setInterval(checkPads,100);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
 
 /* Ponte de controle: carrega PeerJS somente após o toque, sem bloquear o restante da página */
