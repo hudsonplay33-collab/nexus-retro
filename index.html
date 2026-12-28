@@ -54,7 +54,20 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
   <div id="padButtons" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"></div>
  </div>
 </section>
-\n<section class="library" id="library">
+\n
+<section class="library" id="phoneBridge">
+ <div class="library-top"><h2>Controle pelo celular</h2><span class="tag">PONTE WI-FI</span></div>
+ <div style="padding:18px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
+  <p>Conecte o controle ao celular por cabo USB. Depois ative esta ponte na TV e digite o código exibido na página do celular.</p>
+  <button id="startBridge" style="background:#d7ad55;color:#111;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer">ATIVAR PONTE NA TV</button>
+  <div id="tvBridgeStatus" style="margin-top:14px;color:#f1d18a;font-weight:bold">Ponte desligada.</div>
+  <div id="tvBridgeCode" style="font-size:22px;letter-spacing:.12em;margin-top:8px;word-break:break-all"></div>
+  <div id="tvBridgeHelp" style="font-size:12px;color:#999;margin-top:7px">Mantenha esta página aberta na TV.</div>
+  <div id="tvBridgeKeys" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"></div>
+ </div>
+</section>
+
+<section class="library" id="library">
  <div class="library-top"><h2 id="libraryTitle">Sua biblioteca</h2><span class="tag">EM PREPARAÇÃO</span></div>
  <div class="empty"><div class="disc">◎</div><strong id="emptyTitle">Escolha um console para começar</strong><p id="emptyText">Sua coleção aparecerá aqui. Nesta primeira etapa estamos preparando a interface; o emulador e os jogos serão integrados e testados separadamente para garantir compatibilidade com o navegador da sua Samsung TV.</p></div>
 </section>
@@ -96,6 +109,40 @@ window.addEventListener('gamepadconnected',checkPads);
 window.addEventListener('gamepaddisconnected',checkPads);
 setInterval(checkPads,250);
 \ndocument.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
+
+/* Ponte de controle: recebe teclas do celular por WebRTC via PeerJS */
+(function(){
+ const start=document.getElementById('startBridge'),status=document.getElementById('tvBridgeStatus'),code=document.getElementById('tvBridgeCode'),help=document.getElementById('tvBridgeHelp'),keysBox=document.getElementById('tvBridgeKeys');
+ if(!start)return; let peer=null,conn=null; const down=new Set();
+ function keyEvent(key,type){
+  const map={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,Enter:13,Shift:16,z:90,x:88,a:65,s:83,q:81,w:87};
+  const ev=new KeyboardEvent(type,{key,bubbles:true,cancelable:true,code:key.length===1?'Key'+key.toUpperCase():key,keyCode:map[key]||0,which:map[key]||0});
+  document.dispatchEvent(ev);window.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true,cancelable:true,code:ev.code,keyCode:map[key]||0,which:map[key]||0}));
+ }
+ function showKeys(arr){keysBox.innerHTML='';arr.forEach(k=>{const s=document.createElement('span');s.textContent=k;s.style.cssText='border:1px solid #d7ad55;color:#f1d18a;border-radius:20px;padding:5px 9px;font-size:11px';keysBox.appendChild(s);});}
+ start.addEventListener('click',()=>{
+  if(!window.Peer){status.textContent='Não foi possível carregar o serviço de conexão. Atualize a página.';return;}
+  start.disabled=true;status.textContent='Conectando serviço de pareamento…';
+  peer=new Peer(undefined,{debug:1});
+  peer.on('open',id=>{code.textContent=id;status.textContent='AGUARDANDO CELULAR';help.textContent='Abra nexus-retro/controle.html no celular e informe este código. Ambos precisam de internet.';});
+  peer.on('connection',c=>{
+   if(conn&&conn.open)conn.close();conn=c;
+   conn.on('open',()=>{status.textContent='CELULAR CONECTADO';help.textContent='Aperte os botões do controle conectado ao celular.';});
+   conn.on('data',data=>{
+    if(!data||!Array.isArray(data.keys))return;
+    const next=new Set(data.keys);
+    down.forEach(k=>{if(!next.has(k))keyEvent(k,'keyup');});
+    next.forEach(k=>{if(!down.has(k))keyEvent(k,'keydown');});
+    down.clear();next.forEach(k=>down.add(k));showKeys([...down]);
+   });
+   conn.on('close',()=>{down.forEach(k=>keyEvent(k,'keyup'));down.clear();status.textContent='CELULAR DESCONECTADO';});
+   conn.on('error',()=>{status.textContent='ERRO NA CONEXÃO';});
+  });
+  peer.on('error',err=>{status.textContent='Falha na conexão: '+(err.type||'erro');start.disabled=false;});
+ });
+})();
+
 </script>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 </body>
 </html>
