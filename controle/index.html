@@ -12,7 +12,7 @@
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 const statusEl=document.getElementById('status'),detail=document.getElementById('detail'),keysBox=document.getElementById('keys'),connection=document.getElementById('connection');
-let active=false,peer=null,conn=null,lastSent='',lastHeartbeat=0;
+let active=false,peer=null,conn=null,lastSent='';
 document.getElementById('sendTest').onclick=()=>{if(!conn||!conn.open){document.getElementById('testResult').textContent='Conecte à TV primeiro.';return;}document.getElementById('testResult').textContent='Teste enviado. Aguardando resposta da TV…';conn.send({test:true});};
 const keyNames=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','z','x','a','s','q','w','Enter','Shift'];
 keyNames.forEach(k=>{const d=document.createElement('div');d.className='key';d.id='k'+k;d.textContent=k.replace('Arrow','');keysBox.appendChild(d)});
@@ -41,8 +41,8 @@ function tick(){
    if(b(4))keys.push('q');if(b(5))keys.push('w');if(b(8))keys.push('Shift');if(b(9))keys.push('Enter');
    keyNames.forEach(k=>document.getElementById('k'+k).classList.toggle('on',keys.includes(k)));
    const serialized=JSON.stringify(keys);
-   if(conn&&conn.open&&(serialized!==lastSent||Date.now()-lastHeartbeat>120)){
-    conn.send({keys});lastSent=serialized;lastHeartbeat=Date.now();
+   if(conn&&conn.open&&serialized!==lastSent){
+    conn.send({keys});lastSent=serialized;
     if(keys.length){detail.textContent=(p.id||'Controle USB')+' · ENVIANDO: '+keys.join(', ');}
    }
   }else{statusEl.textContent='Aguardando controle USB…';statusEl.className='status';detail.textContent='Confira o cabo USB e aperte um botão no controle.';keyNames.forEach(k=>document.getElementById('k'+k).classList.remove('on'));if(conn&&conn.open&&lastSent!=='[]'){conn.send({keys:[]});lastSent='[]';}}
