@@ -405,24 +405,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
  function readGamepad(){
   let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected);}catch(e){}
   if(!pads.length)return {x:0,y:0,confirm:false};
-  // Prioriza o controle que está recebendo comandos neste instante.
-  const pressed=b=>!!(b&&(b.pressed||Number(b.value)>0.5));
-  const moving=g=>(g.buttons||[]).some(pressed)||(g.axes||[]).some(v=>Math.abs(Number(v)||0)>0.22);
-  const p=pads.find(moving)||pads.find(g=>g.mapping==='standard')||pads[0];
+  // Usa qualquer controle conectado, sem exigir mapping="standard".
+  const p=pads.find(g=>g.buttons?.some(b=>b.pressed)||g.axes?.some(v=>Math.abs(v)>0.18))||pads[0];
   if(!p)return {x:0,y:0,confirm:false};
-  const a=Array.from(p.axes||[]).map(v=>Math.abs(Number(v)||0)>0.16?Number(v):0);
-  const choose=(ids)=>{let best=0;ids.forEach(i=>{const v=a[i]||0;if(Math.abs(v)>Math.abs(best))best=v;});return best;};
-  // Detecta os eixos ativos sem exigir que o controle anuncie padrão Xbox.
-  let x=choose([1,6,0,4]),y=choose([2,3,5]);
-  const b=i=>pressed(p.buttons&&p.buttons[i]);
-  // D-pad em botões: 12 cima, 13 baixo, 14 esquerda, 15 direita.
-  if(b(14))x=-1;if(b(15))x=1;if(b(12))y=-1;if(b(13))y=1;
-  // Alguns receptores 2.4G expõem o D-pad como um eixo hat (geralmente 0 ou 1).
-  if(p.mapping==='standard'){if(b(14))x=-1;if(b(15))x=1;if(b(12))y=-1;if(b(13))y=1;}
-  return {x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y)),confirm:b(0)||b(1)||b(2)};
+  const axis=(i)=>Number(p.axes?.[i]||0);
+  const active=(v)=>Math.abs(v)>0.18?v:0;
+  // Neste controle os eixos identificados no teste são:
+  // horizontal esquerdo = 1; vertical esquerdo = 2.
+  // Analógico direito = 6 (horizontal) e 3 (vertical).
+  // Só usa o padrão 0/1 como reserva quando os eixos identificados estão neutros.
+  let x=active(axis(1))||active(axis(6))||active(axis(0));
+  let y=active(axis(2))||active(axis(3))||active(axis(5));
+  const pressed=i=>!!(p.buttons&&p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>0.5));
+  // D-pad padrão; alguns controles expõem o direcional como botões.
+  if(pressed(14)||pressed(12))x=-1;
+  if(pressed(15)||pressed(13))x=1;
+  if(pressed(12))y=-1;
+  if(pressed(13))y=1;
+  return {x,y,confirm:pressed(0)||pressed(1)};
  }
  function tick(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;const pad=readGamepad();const speed=3.6*dt;
- if(pad.x||pad.y)status.textContent='CONTROLE ATIVO · movimento '+pad.x.toFixed(1)+', '+pad.y.toFixed(1);
+ const rawPads=(()=>{try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected)}catch(e){return []}})();
+ if(rawPads.length){const gp=rawPads[0];const ax=Array.from(gp.axes||[]).map((v,i)=>'A'+i+':'+Number(v).toFixed(2)).join(' ');const bt=Array.from(gp.buttons||[]).map((b,i)=>b.pressed?'B'+i:'').filter(Boolean).join(' ');status.textContent='CONTROLE '+gp.id+' | '+(ax||'sem eixos')+' | '+(bt||'sem botão')+' | movimento: '+pad.x.toFixed(1)+','+pad.y.toFixed(1);}else{status.textContent='Nenhum controle visível para o mini game. Clique em INICIAR e pressione um botão do controle.';}
  if(keys.has('ArrowUp')||keys.has('w'))player.y-=speed;if(keys.has('ArrowDown')||keys.has('s'))player.y+=speed;if(keys.has('ArrowLeft')||keys.has('a'))player.x-=speed;if(keys.has('ArrowRight')||keys.has('d'))player.x+=speed;
  if(pad.y<-.18)player.y-=speed*Math.min(1,Math.abs(pad.y));if(pad.y>.18)player.y+=speed*Math.min(1,Math.abs(pad.y));if(pad.x<-.18)player.x-=speed*Math.min(1,Math.abs(pad.x));if(pad.x>.18)player.x+=speed*Math.min(1,Math.abs(pad.x));
  player.x=Math.max(18,Math.min(W-18,player.x));player.y=Math.max(42,Math.min(H-18,player.y));stars.forEach(s=>{if(!s.taken&&Math.hypot(player.x-s.x,player.y-s.y)<22){s.taken=true;score++;scoreEl.textContent='PONTOS: '+score}});if(score===stars.length){running=false;status.textContent='Todas as estrelas coletadas!';start.textContent='JOGAR NOVAMENTE';draw();return}draw();raf=requestAnimationFrame(tick)}
