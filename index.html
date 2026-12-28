@@ -146,7 +146,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
      const next=new Set(data.keys);
      down.forEach(k=>{if(!next.has(k))keyEvent(k,'keyup');});
      next.forEach(k=>{if(!down.has(k))keyEvent(k,'keydown');});
-     down.clear();next.forEach(k=>down.add(k));showKeys([...down]);
+     down.clear();next.forEach(k=>down.add(k));showKeys([...down]);try{conn.send({keysAck:true,keys:[...down]});}catch(e){}
     });
     conn.on('close',()=>{down.forEach(k=>keyEvent(k,'keyup'));down.clear();status.textContent='CELULAR DESCONECTADO';});
     conn.on('error',()=>{status.textContent='ERRO NA CONEXÃO COM O CELULAR';});
