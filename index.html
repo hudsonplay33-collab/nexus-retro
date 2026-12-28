@@ -403,19 +403,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
  ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#d7ad55';ctx.shadowColor='#f1d18a';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-12,-11);ctx.lineTo(-7,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();ctx.restore();
  if(!running){ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText(score?'MUITO BEM!':'PRESSIONE INICIAR',W/2,H/2+65);ctx.textAlign='left'} }
  function readGamepad(){
-  let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected);}catch(e){}
+  let pads=[];
+  try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected);}catch(e){}
   if(!pads.length)return {x:0,y:0,confirm:false};
-  // Prioriza o controle que estiver enviando sinal; se estiver parado, usa o conectado.
-  const p=pads.find(g=>g.buttons?.some(b=>b.pressed)||g.axes?.some(v=>Math.abs(Number(v)||0)>0.18))||pads[0];
+  // Usa o controle que recebeu o último comando; caso contrário, o primeiro conectado.
+  const isActive=g=>(g.buttons||[]).some(b=>b&&(b.pressed||Number(b.value)>0.5))||(g.axes||[]).some(v=>Math.abs(Number(v)||0)>0.35);
+  const p=pads.find(isActive)||pads[0];
   if(!p)return {x:0,y:0,confirm:false};
-  const axis=i=>Number(p.axes?.[i]||0);
-  // Usa o eixo mais ativo para evitar que um pequeno ruído bloqueie o analógico correto.
-  const pick=ids=>{let best=0;for(const i of ids){const v=axis(i);if(Math.abs(v)>Math.abs(best))best=v;}return Math.max(-1,Math.min(1,Math.abs(best)>0.18?best:0));};
+  // Mapeamento confirmado no testador deste controle 2.4G:
+  // analógico esquerdo: eixo 1 (horizontal) e eixo 2 (vertical).
+  // Eixos 6 e 3 pertencem ao analógico direito e NÃO devem mover o personagem.
+  const readStick=i=>{
+   const raw=Number(p.axes&&p.axes[i]!==undefined?p.axes[i]:0)||0;
+   const dead=0.28; // elimina ruído/deriva que fazia o personagem subir sozinho
+   if(Math.abs(raw)<=dead)return 0;
+   return Math.sign(raw)*Math.min(1,(Math.abs(raw)-dead)/(1-dead));
+  };
+  let x=readStick(1),y=readStick(2);
   const button=i=>{const b=p.buttons&&p.buttons[i];return !!(b&&(b.pressed||Number(b.value)>0.5));};
-  // Eixos confirmados pelo usuário: A1/A2 e A6/A3.
-  const x=pick([1,6,0,4]);
-  const y=pick([2,3,5]);
-  // Botões confirmados no testador: A=1, B=2, Y=4, X=5.
+  // Botões identificados no testador: A=1, B=2, X=5, Y=4.
   const confirm=button(1)||button(2)||button(4)||button(5);
   return {x,y,confirm};
  }
