@@ -44,7 +44,17 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
   <button class="console" data-name="Game Boy Advance GBA"><div class="glyph">◆</div><strong>GAME BOY ADVANCE</strong><small>GBA · 32-BIT</small></button>
  </div>
 </section>
-<section class="library" id="library">
+
+<section class="library" id="controllerTest">
+ <div class="library-top"><h2>Teste do controle</h2><span class="tag" id="padStatus">AGUARDANDO</span></div>
+ <div style="padding:18px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
+  Conecte o controle USB diretamente à TV e pressione qualquer botão ou mova o direcional.
+  <div id="padName" style="color:#f1d18a;font-weight:bold;margin-top:12px">Nenhum controle detectado ainda.</div>
+  <div id="padDetails" style="font-size:12px;margin-top:7px;color:#999">O teste será atualizado automaticamente quando o navegador reconhecer o controle.</div>
+  <div id="padButtons" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"></div>
+ </div>
+</section>
+\n<section class="library" id="library">
  <div class="library-top"><h2 id="libraryTitle">Sua biblioteca</h2><span class="tag">EM PREPARAÇÃO</span></div>
  <div class="empty"><div class="disc">◎</div><strong id="emptyTitle">Escolha um console para começar</strong><p id="emptyText">Sua coleção aparecerá aqui. Nesta primeira etapa estamos preparando a interface; o emulador e os jogos serão integrados e testados separadamente para garantir compatibilidade com o navegador da sua Samsung TV.</p></div>
 </section>
@@ -63,7 +73,29 @@ cards.forEach(card=>card.addEventListener('click',()=>{
  document.getElementById('emptyText').textContent='A plataforma foi selecionada. A próxima etapa será integrar e testar o emulador compatível e, depois, carregar sua coleção de jogos autorizados.';
  document.getElementById('library').scrollIntoView({behavior:'smooth',block:'center'});
 }));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
+
+const padStatus=document.getElementById('padStatus');
+const padName=document.getElementById('padName');
+const padDetails=document.getElementById('padDetails');
+const padButtons=document.getElementById('padButtons');
+function checkPads(){
+ const pads=Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
+ if(!pads.length){
+  padStatus.textContent='AGUARDANDO';padName.textContent='Nenhum controle detectado ainda.';
+  padDetails.textContent='Conecte o controle USB à TV e pressione qualquer botão.';
+  padButtons.innerHTML='';return;
+ }
+ const p=pads[0];padStatus.textContent='CONTROLE DETECTADO';padName.textContent=p.id||'Controle conectado';
+ const pressed=Array.from(p.buttons).map((b,i)=>b.pressed?i:null).filter(v=>v!==null);
+ const axes=Array.from(p.axes).map((v,i)=>'Eixo '+i+': '+v.toFixed(2)).join(' · ');
+ padDetails.textContent='Controle '+(p.index+1)+' · '+p.buttons.length+' botões · '+(pressed.length?'Botões pressionados: '+pressed.join(', '):'Pressione um botão para testar')+(axes?' · '+axes:'');
+ padButtons.innerHTML='';
+ p.buttons.forEach((b,i)=>{if(b.pressed){const el=document.createElement('span');el.textContent='BOTÃO '+i;el.style.cssText='border:1px solid #d7ad55;color:#f1d18a;border-radius:20px;padding:6px 10px;font-size:11px';padButtons.appendChild(el);}});
+}
+window.addEventListener('gamepadconnected',checkPads);
+window.addEventListener('gamepaddisconnected',checkPads);
+setInterval(checkPads,250);
+\ndocument.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));cards.forEach(c=>c.classList.remove('active'));}});
 </script>
 </body>
 </html>
