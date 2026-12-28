@@ -405,24 +405,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';sea
  function readGamepad(){
   let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected);}catch(e){}
   if(!pads.length)return {x:0,y:0,confirm:false};
-  // Usa qualquer controle conectado, sem exigir mapping="standard".
-  const p=pads.find(g=>g.buttons?.some(b=>b.pressed)||g.axes?.some(v=>Math.abs(v)>0.18))||pads[0];
+  const pressed=i=>{const b=pads[0].buttons&&pads[0].buttons[i];return !!(b&&(b.pressed||Number(b.value)>0.5));};
+  // Controle 2.4G identificado no teste: analógico esquerdo A1/A2;
+  // analógico direito A6/A3. A0/A5 ficam como reserva para o direcional.
+  const p=pads.find(g=>g.buttons?.some(b=>b.pressed)||g.axes?.some(v=>Math.abs(Number(v)||0)>0.18))||pads[0];
   if(!p)return {x:0,y:0,confirm:false};
-  const axis=(i)=>Number(p.axes?.[i]||0);
-  const active=(v)=>Math.abs(v)>0.18?v:0;
-  // Neste controle os eixos identificados no teste são:
-  // horizontal esquerdo = 1; vertical esquerdo = 2.
-  // Analógico direito = 6 (horizontal) e 3 (vertical).
-  // Só usa o padrão 0/1 como reserva quando os eixos identificados estão neutros.
-  let x=active(axis(1))||active(axis(6))||active(axis(0));
-  let y=active(axis(2))||active(axis(3))||active(axis(5));
-  const pressed=i=>!!(p.buttons&&p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>0.5));
-  // D-pad padrão; alguns controles expõem o direcional como botões.
-  if(pressed(14)||pressed(12))x=-1;
-  if(pressed(15)||pressed(13))x=1;
-  if(pressed(12))y=-1;
-  if(pressed(13))y=1;
-  return {x,y,confirm:pressed(0)||pressed(1)};
+  const axis=i=>Number(p.axes?.[i]||0);
+  const pick=ids=>{for(const i of ids){const v=axis(i);if(Math.abs(v)>0.18)return Math.max(-1,Math.min(1,v));}return 0;};
+  const button=i=>{const b=p.buttons&&p.buttons[i];return !!(b&&(b.pressed||Number(b.value)>0.5));};
+  // Eixos confirmados pelo usuário: A1/A2 e A6/A3.
+  const x=pick([1,6,0,4]);
+  const y=pick([2,3,5]);
+  // Botões confirmados no testador: A=1, B=2, Y=4, X=5.
+  const confirm=button(1)||button(2)||button(4)||button(5);
+  return {x,y,confirm};
  }
  function tick(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;const pad=readGamepad();const speed=3.6*dt;
  const rawPads=(()=>{try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected)}catch(e){return []}})();
