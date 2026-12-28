@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>NEXUS RETRO — Controle pelo celular</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b45a;--panel:#171717}*{box-sizing:border-box}body{margin:0;padding:20px;background:radial-gradient(circle at top,#282014,#090909 60%);color:#f4f0e5;font:16px system-ui,Arial}main{max-width:620px;margin:auto}.brand{color:var(--gold);letter-spacing:.18em;font-weight:900;font-size:13px}h1{font-size:clamp(27px,6vw,39px);margin:10px 0}p{color:#c7c1b2;line-height:1.5}.panel{background:var(--panel);border:1px solid #4a3c1d;border-radius:16px;padding:18px;margin:17px 0}.status{font-weight:800;color:#ffcc66}.ok{color:#79df9a}input,button{width:100%;font:inherit;border-radius:10px;padding:14px;margin-top:10px}input{background:#090909;border:1px solid #62502b;color:white}button{background:var(--gold);border:0;color:#17130a;font-weight:900}.muted{color:#999;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}.key{padding:10px 2px;text-align:center;border:1px solid #51472f;border-radius:8px;color:#aaa;font-size:12px}.key.on{background:var(--gold);color:#111;font-weight:900}
+</style></head>
+<body><main><div class="brand">NEXUS RETRO</div><h1>Controle pelo celular</h1>
+<p>Conecte o controle M5 ao Galaxy A07 por cabo USB. Deixe a página do NEXUS RETRO aberta na TV e ative a ponte nela primeiro.</p>
+<section class="panel"><div id="status" class="status">1. Aguardando controle USB…</div><p id="detail">Toque em iniciar para liberar a leitura do controle.</p><button id="activate">INICIAR CONTROLE</button>
+<div class="grid" id="keys"></div></section>
+<section class="panel"><div class="status">2. Conectar à TV</div><p>Digite o código que aparece na seção “Controle pelo celular” da TV.</p><input id="peerCode" autocomplete="off" autocapitalize="none" placeholder="Código mostrado na TV"><button id="connect">CONECTAR À TV</button><p id="connection" class="muted">Ainda não conectado.</p></section>
+<p class="muted">Celular e TV precisam de internet e devem permanecer com estas páginas abertas. Esta é uma versão experimental; a compatibilidade depende do navegador Tizen e da conexão WebRTC.</p></main>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+const statusEl=document.getElementById('status'),detail=document.getElementById('detail'),keysBox=document.getElementById('keys'),connection=document.getElementById('connection');
+let active=false,peer=null,conn=null,lastSent='';
+const keyNames=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','z','x','a','s','q','w','Enter','Shift'];
+keyNames.forEach(k=>{const d=document.createElement('div');d.className='key';d.id='k'+k;d.textContent=k.replace('Arrow','');keysBox.appendChild(d)});
+document.getElementById('activate').onclick=()=>{active=true;statusEl.textContent='Controle USB ativo';statusEl.className='status ok';detail.textContent='Aperte os botões do controle para testar.';};
+document.getElementById('connect').onclick=()=>{
+ const id=document.getElementById('peerCode').value.trim();
+ if(!id){connection.textContent='Digite o código exibido na TV.';return;}
+ if(!window.Peer){connection.textContent='Não foi possível carregar o serviço de conexão.';return;}
+ if(peer)peer.destroy();peer=new Peer();
+ connection.textContent='Conectando…';
+ peer.on('open',()=>{conn=peer.connect(id,{reliable:true});conn.on('open',()=>{connection.textContent='CONECTADO À TV';connection.className='status ok';});conn.on('close',()=>{connection.textContent='Conexão encerrada.';});conn.on('error',()=>{connection.textContent='Erro ao conectar. Confira o código e tente novamente.';});});
+ peer.on('error',e=>{connection.textContent='Falha: '+(e.type||'erro');});
+};
+function tick(){
+ if(active){
+  const pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean);
+  if(pads.length){
+   const p=pads[0];statusEl.textContent='CONTROLE DETECTADO';statusEl.className='status ok';detail.textContent=(p.id||'Controle USB')+' · '+p.buttons.length+' botões · '+p.axes.length+' eixos';
+   const b=i=>!!(p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.55));
+   const keys=[];
+   if((p.axes[1]||0)<-.45||b(12))keys.push('ArrowUp');
+   if((p.axes[1]||0)>.45||b(13))keys.push('ArrowDown');
+   if((p.axes[0]||0)<-.45||b(14))keys.push('ArrowLeft');
+   if((p.axes[0]||0)>.45||b(15))keys.push('ArrowRight');
+   if(b(0))keys.push('z');if(b(1))keys.push('x');if(b(2))keys.push('a');if(b(3))keys.push('s');
+   if(b(4))keys.push('q');if(b(5))keys.push('w');if(b(8))keys.push('Shift');if(b(9))keys.push('Enter');
+   keyNames.forEach(k=>document.getElementById('k'+k).classList.toggle('on',keys.includes(k)));
+   const serialized=JSON.stringify(keys);
+   if(conn&&conn.open&&serialized!==lastSent){conn.send({keys});lastSent=serialized;}
+  }else{statusEl.textContent='Aguardando controle USB…';statusEl.className='status';detail.textContent='Confira o cabo USB e aperte um botão no controle.';keyNames.forEach(k=>document.getElementById('k'+k).classList.remove('on'));if(conn&&conn.open&&lastSent!=='[]'){conn.send({keys:[]});lastSent='[]';}}
+ }
+ requestAnimationFrame(tick);
+}
+window.addEventListener('gamepadconnected',e=>{statusEl.textContent='CONTROLE DETECTADO';statusEl.className='status ok';detail.textContent=e.gamepad.id;});
+tick();
+</script></body></html>
