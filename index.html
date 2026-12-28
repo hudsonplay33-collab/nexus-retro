@@ -24,6 +24,18 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 
 /* Player NEXUS */
 .player-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.player-btn{background:#d7ad55;color:#111;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}.player-btn:disabled{opacity:.45}.player-select{background:#171717;color:#f6f2e9;border:1px solid #6a542b;border-radius:9px;padding:11px;max-width:100%}#game{width:100%;height:min(68vh,620px);min-height:300px;background:#000;border-radius:12px;overflow:hidden}#game canvas{max-width:100%;max-height:100%}.player-status{color:#f1d18a;font-size:12px;margin-top:12px;line-height:1.5}
+
+.homebrew-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.homebrew-card{display:grid;grid-template-columns:42% 1fr;min-height:190px;background:linear-gradient(145deg,#1d1b17,#101010);border:1px solid #393126;border-radius:14px;overflow:hidden}
+.homebrew-card img{width:100%;height:100%;min-height:190px;object-fit:cover;background:#17130d}
+.homebrew-info{padding:16px;display:flex;flex-direction:column;align-items:flex-start}
+.homebrew-console{font-size:9px;letter-spacing:.16em;color:#d7ad55}
+.homebrew-info h3{font-size:15px;margin:8px 0;color:#f3e6c9}
+.homebrew-info p{font-size:11px;line-height:1.55;color:#aaa;margin:0 0 14px}
+.homebrew-link{margin-top:auto;text-decoration:none;font-size:10px;padding:10px 12px}
+@media(max-width:760px){.homebrew-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.homebrew-card{grid-template-columns:38% 1fr}.homebrew-card img{min-height:205px}.homebrew-info{padding:12px}.homebrew-info h3{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -61,12 +73,19 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 
 
 <section class="library" id="homebrewLibrary">
- <div class="library-top"><h2>Jogo SNES para testar</h2><span class="tag">HOMEBREW · GRATUITO</span></div>
- <div style="display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:18px 4px;color:#b9b5ac;font-size:13px;line-height:1.6">
-  <div><div style="color:#f1d18a;font-size:18px;font-weight:bold;margin-bottom:7px">KEEPING SNES ALIVE!</div><p style="margin:0">Um jogo original desenvolvido para o Super Nintendo. A página do criador oferece uma versão jogável no navegador e a ROM SFC gratuita para usar em emuladores compatíveis.</p><small style="display:block;color:#999;margin-top:9px">Desenvolvedor: Dr. Ludos · ROM: 256 KB</small></div>
-  <a href="https://drludos.itch.io/keeping-snes-alive" target="_blank" rel="noopener" class="player-btn" style="display:inline-block;text-decoration:none;text-align:center;white-space:nowrap">JOGAR / VER ROM</a>
+ <div class="library-top"><h2>Biblioteca SNES</h2><span class="tag">HOME BREW · GRATUITOS</span></div>
+ <p style="color:#aaa;font-size:12px;line-height:1.6;margin:10px 0 18px">Jogos independentes feitos para Super Nintendo. As capas levam às páginas oficiais dos criadores, onde você pode jogar ou baixar as ROMs gratuitas.</p>
+ <div class="homebrew-grid">
+  <article class="homebrew-card">
+   <img src="https://img.itch.zone/aW1hZ2UvNjE3MDM4LzMyOTQxMzkuanBn/original/eFFnuy.jpg" alt="Keeping SNES Alive - imagem oficial do jogo" loading="lazy">
+   <div class="homebrew-info"><span class="homebrew-console">SUPER NINTENDO</span><h3>KEEPING SNES ALIVE!</h3><p>Um jogo de habilidade em que você precisa manter os consoles em funcionamento. Tem versão jogável no navegador.</p><a class="player-btn homebrew-link" href="https://drludos.itch.io/keeping-snes-alive" target="_blank" rel="noopener">JOGAR / ROM</a></div>
+  </article>
+  <article class="homebrew-card">
+   <img src="https://cdn.mobygames.com/covers/18252780-dottie-flowers-snes-front-cover.png" alt="Dottie Flowers - capa do jogo" loading="lazy">
+   <div class="homebrew-info"><span class="homebrew-console">SUPER NINTENDO</span><h3>DOTTIE FLOWERS</h3><p>Aventura de plataforma com seis fases. O criador disponibiliza a ROM digital gratuitamente.</p><a class="player-btn homebrew-link" href="https://goldlocke.itch.io/dottie-flowers" target="_blank" rel="noopener">BAIXAR ROM</a></div>
+  </article>
  </div>
- <div class="notice" style="margin-top:0">O botão abre a página oficial do desenvolvedor, onde o jogo pode ser testado no emulador online. Ainda não é uma execução dentro do player NEXUS.</div>
+ <div class="notice"><b>Importante:</b> por enquanto, os jogos abrem nas páginas oficiais dos desenvolvedores. Não hospedei cópias das ROMs no NEXUS sem uma autorização explícita de redistribuição. A integração direta ao emulador será a próxima etapa.</div>
 </section>
 
 <section class="library" id="nexusTestGame">
